@@ -1,5 +1,7 @@
 # Dice: Aftermath
 
+![](./public/assets/arena.webp)
+
 A single-player tactical dice game in the browser. TypeScript, PixiJS 8, GSAP 3.
 
 | Folder | What lives there |
