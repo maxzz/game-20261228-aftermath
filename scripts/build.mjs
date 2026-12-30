@@ -34,7 +34,9 @@ const result = await Bun.build({
 });
 
 if (!result.success) {
-  for (const log of result.logs) console.error(log);
+  for (const log of result.logs) {
+    console.error(log);
+  }
   throw new Error("worker bundle failed");
 }
 
@@ -51,7 +53,9 @@ const client = await Bun.build({
 });
 
 if (!client.success) {
-  for (const log of client.logs) console.error(log);
+  for (const log of client.logs) {
+    console.error(log);
+  }
   throw new Error("client bundle failed");
 }
 

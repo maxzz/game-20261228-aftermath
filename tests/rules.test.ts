@@ -10,8 +10,12 @@ import type { AbilityId, Action, GameState, HeroId } from "../src/game/types";
 
 /** A fresh fight in which the given hero acts now with the given dice. */
 function scene(hero: HeroId, values: [number, number], change: (state: GameState) => void = () => {}): GameState {
-  const { state } = newRun(5, "standard", [hero, ...HERO_IDS.filter((h) => h !== hero)]);
-  state.heroes[hero].dice.forEach((die, i) => (die.value = values[i]!));
+  const { state } = newRun(5, "standard", [hero, ...HERO_IDS.filter(
+    (h) => h !== hero
+  )]);
+  state.heroes[hero].dice.forEach(
+    (die, i) => (die.value = values[i]!)
+  );
   change(state);
   return state;
 }
@@ -35,7 +39,9 @@ describe("ability data", () => {
     for (const { tiers } of [...ABILITIES, ...UPGRADES]) {
       expect(tiers.length).toBeLessThanOrEqual(3);
       for (let value = 1; value <= 12; value++) {
-        expect(tiers.filter((t) => value >= t.min && value <= t.max)).toHaveLength(1);
+        expect(tiers.filter(
+          (t) => value >= t.min && value <= t.max
+        )).toHaveLength(1);
       }
     }
   });
@@ -43,7 +49,11 @@ describe("ability data", () => {
   it("gives every hero five abilities and two specializations", () => {
     for (const hero of HERO_IDS) {
       expect(abilitiesOf(hero)).toHaveLength(5);
-      for (const stage of [1, 2] as const) expect(upgradeChoices(stage, hero).map((u) => u.spec)).toEqual([0, 1]);
+      for (const stage of [1, 2] as const) {
+        expect(upgradeChoices(stage, hero).map(
+          (u) => u.spec
+        )).toEqual([0, 1]);
+      }
     }
   });
 });
@@ -71,7 +81,9 @@ describe("dice", () => {
     expect(mustDiscard(rogue)).toBe(true);
     expect(validate(state, { type: "useAbility", dieId: rogue.dice[0]!.id, ability: "expose" })).toBe("discardFirst");
     const after = apply(state, { type: "discardDie", dieId: rogue.dice[1]!.id }).state;
-    expect(readyDice(after.heroes.rogue).map((d) => d.weapon)).toEqual(["sword", "dagger"]);
+    expect(readyDice(after.heroes.rogue).map(
+      (d) => d.weapon
+    )).toEqual(["sword", "dagger"]);
   });
 });
 
@@ -115,7 +127,9 @@ describe("hero mechanics", () => {
     const before = scene("knight", [9, 2], (s) => s.decks.charge.discard.push({ uid: 999, kind: "crushed" }));
     const after = use(before, 1, "battleExperience", { cards: [999] });
     expect(discardedCards(after)).toHaveLength(0);
-    expect(after.decks.charge.removed.map((c) => c.uid)).toEqual([999]);
+    expect(after.decks.charge.removed.map(
+      (c) => c.uid
+    )).toEqual([999]);
   });
 
   it("weakens the boss with Stagger, then clears it", () => {
@@ -166,25 +180,36 @@ describe("whole runs", () => {
       const active = activeHeroId(state);
       if (state.phase === "upgrades") {
         const stage = state.hunt as 1 | 2;
-        action = { type: "nextHunt", upgrades: HERO_IDS.map((h) => pick(upgradeChoices(stage, h)).id), order: HERO_IDS };
+        action = { type: "nextHunt", upgrades: HERO_IDS.map(
+          (h) => pick(upgradeChoices(stage, h)).id
+        ), order: HERO_IDS };
       } else if (!active) {
         action = { type: "faceBoss" };
       } else {
         const hero = state.heroes[active];
         const die = pick(readyDice(hero));
-        if (mustDiscard(hero)) action = { type: "discardDie", dieId: die.id };
-        else {
-          const ability = pick(abilitiesOf(active).filter((a) => !hero.usedAbilities.includes(a.id))).id;
+        if (mustDiscard(hero)) {
+          action = { type: "discardDie", dieId: die.id };
+        } else {
+          const ability = pick(abilitiesOf(active).filter(
+            (a) => !hero.usedAbilities.includes(a.id)
+          )).id;
           const tiers = tiersOf(state, ability);
           const tier = tiers[tierIndexFor(tiers, die.value)]!;
-          const removal = tier.effects.find((e) => e.op === "removeCards");
+          const removal = tier.effects.find(
+            (e) => e.op === "removeCards"
+          );
           action = {
             type: "useAbility", dieId: die.id, ability,
             target: tier.target === "none" ? undefined : pick(legalTargets(state, active, tier)),
-            cards: removal?.op === "removeCards" ? discardedCards(state).slice(0, removal.n).map((c) => c.card.uid) : undefined,
+            cards: removal?.op === "removeCards" ? discardedCards(state).slice(0, removal.n).map(
+              (c) => c.card.uid
+            ) : undefined,
           };
           // The last hero standing cannot aim an ability that needs an ally.
-          if (validate(state, action) === "badTarget") continue;
+          if (validate(state, action) === "badTarget") {
+            continue;
+          }
         }
       }
       expect(validate(state, action)).toBeNull();
@@ -203,7 +228,9 @@ describe("whole runs", () => {
     for (let seed = 1; seed <= 40; seed++) {
       const end = randomPlay(seed);
       expect(["victory", "defeat"]).toContain(end.phase);
-      if (seed <= 5) expect(randomPlay(seed)).toEqual(end);
+      if (seed <= 5) {
+        expect(randomPlay(seed)).toEqual(end);
+      }
     }
   });
 

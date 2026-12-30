@@ -249,7 +249,9 @@ export const ABILITIES: AbilityDef[] = [
   },
 ];
 
-export const ABILITY_BY_ID = Object.fromEntries(ABILITIES.map((a) => [a.id, a])) as Record<AbilityId, AbilityDef>;
+export const ABILITY_BY_ID = Object.fromEntries(ABILITIES.map(
+  (a) => [a.id, a]
+)) as Record<AbilityId, AbilityDef>;
 
 /** Each upgrade replaces the tiers of one ability: ranges shift, so one style gets easier and another rarer. */
 export const UPGRADES: UpgradeDef[] = [
@@ -374,4 +376,6 @@ export const UPGRADES: UpgradeDef[] = [
   },
 ];
 
-export const UPGRADE_BY_ID = Object.fromEntries(UPGRADES.map((u) => [u.id, u])) as Record<string, UpgradeDef>;
+export const UPGRADE_BY_ID = Object.fromEntries(UPGRADES.map(
+  (u) => [u.id, u]
+)) as Record<string, UpgradeDef>;

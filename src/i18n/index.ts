@@ -12,7 +12,9 @@ let current: Lang = "en";
 
 export function setLang(lang: Lang): void {
   current = lang;
-  if (typeof document !== "undefined") document.documentElement.lang = lang;
+  if (typeof document !== "undefined") {
+    document.documentElement.lang = lang;
+  }
 }
 export const getLang = (): Lang => current;
 
@@ -29,7 +31,9 @@ export function errorText(code: string): string {
 }
 
 export function describeTier(tier: Tier): string {
-  return tier.effects.map((e) => S().effect(e)).join(" ");
+  return tier.effects.map(
+    (e) => S().effect(e)
+  ).join(" ");
 }
 
 export const rangeText = (tier: Tier): string => `${tier.min}–${tier.max}`;

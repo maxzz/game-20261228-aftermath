@@ -30,7 +30,9 @@ class Turn {
   constructor(readonly state: GameState, private readonly silent = false) {}
 
   emit(event: GameEventBody): void {
-    if (this.silent) return;
+    if (this.silent) {
+      return;
+    }
     this.events.push({ ...event, state: structuredClone(this.state) });
   }
 }
@@ -67,15 +69,23 @@ export function activeHeroId(state: GameState): HeroId | null {
 
 export function negativeStatuses(hero: HeroState): NegativeStatus[] {
   const result: NegativeStatus[] = [];
-  if (hero.bleed > 0) result.push("bleed");
-  if (hero.impaired) result.push("impaired");
-  if (hero.exposed) result.push("exposed");
+  if (hero.bleed > 0) {
+    result.push("bleed");
+  }
+  if (hero.impaired) {
+    result.push("impaired");
+  }
+  if (hero.exposed) {
+    result.push("exposed");
+  }
   return result;
 }
 
 /** Suffering the Cleric is carrying. Other heroes have no Burden. */
 export function burdenOf(hero: HeroState): number {
-  if (hero.id !== "cleric") return 0;
+  if (hero.id !== "cleric") {
+    return 0;
+  }
   const raw = Math.ceil(hero.bleed / RULES.bleedPerBurden) + (hero.impaired ? 1 : 0) + (hero.exposed ? 1 : 0);
   return Math.min(RULES.maxBurden, raw);
 }
@@ -84,49 +94,77 @@ export function burdenOf(hero: HeroState): number {
 export function tiersOf(state: Pick<GameState, "upgrades">, ability: AbilityId): Tier[] {
   for (const id of state.upgrades) {
     const upgrade = UPGRADE_BY_ID[id];
-    if (upgrade?.ability === ability) return upgrade.tiers;
+    if (upgrade?.ability === ability) {
+      return upgrade.tiers;
+    }
   }
   return ABILITY_BY_ID[ability].tiers;
 }
 
 export function tierIndexFor(tiers: Tier[], value: number): number {
-  return tiers.findIndex((t) => value >= t.min && value <= t.max);
+  return tiers.findIndex(
+    (t) => value >= t.min && value <= t.max
+  );
 }
 
 export function abilitiesOf(hero: HeroId): AbilityDef[] {
-  return ABILITIES.filter((a) => a.hero === hero);
+  return ABILITIES.filter(
+    (a) => a.hero === hero
+  );
 }
 
 export function readyDice(hero: HeroState): Die[] {
-  return hero.dice.filter((d) => d.state === "ready");
+  return hero.dice.filter(
+    (d) => d.state === "ready"
+  );
 }
 
 /** Focus rolled three dice, and one of them still has to be put aside. */
 export function mustDiscard(hero: HeroState): boolean {
-  return hero.dice.length === 3 && hero.dice.every((d) => d.state === "ready");
+  return hero.dice.length === 3 && hero.dice.every(
+    (d) => d.state === "ready"
+  );
 }
 
 /** Distinct conditions the Rogue can exploit. */
 export function bossAfflictions(state: GameState): number {
   const { boss, intent } = state;
-  return [boss.bleed > 0, boss.stagger > 0, boss.openings > 0, intent.disabled].filter(Boolean).length;
+  return [boss.bleed > 0, boss.stagger > 0, boss.openings > 0, intent.disabled].filter(
+    Boolean
+  ).length;
 }
 
 /** The claws hunt the hero with the most Bleed; ties go to the lowest health. */
 export function preyOf(state: GameState): HeroId | null {
-  const alive = state.order.map((id) => state.heroes[id]).filter((h) => !h.fallen);
-  alive.sort((a, b) => b.bleed - a.bleed || a.hp - b.hp);
+  const alive = state.order
+    .map(
+      (id) => state.heroes[id]
+    )
+    .filter(
+      (h) => !h.fallen
+    );
+  alive.sort(
+    (a, b) => b.bleed - a.bleed || a.hp - b.hp
+  );
   return alive[0]?.id ?? null;
 }
 
 /** All discarded cards the Knight may remove. */
 export function discardedCards(state: GameState): { deck: BossActionId; card: Card }[] {
-  return BOSS_ACTIONS.flatMap((deck) => state.decks[deck].discard.map((card) => ({ deck, card })));
+  return BOSS_ACTIONS.flatMap(
+    (deck) => state.decks[deck].discard.map(
+      (card) => ({ deck, card })
+    )
+  );
 }
 
 export function legalTargets(state: GameState, hero: HeroId, tier: Tier): HeroId[] {
-  if (tier.target === "none") return [];
-  return state.order.filter((id) => !state.heroes[id].fallen && (tier.target === "hero" || id !== hero));
+  if (tier.target === "none") {
+    return [];
+  }
+  return state.order.filter(
+    (id) => !state.heroes[id].fallen && (tier.target === "hero" || id !== hero)
+  );
 }
 
 export function bossHitDamage(state: GameState, base: number): number {
@@ -134,7 +172,9 @@ export function bossHitDamage(state: GameState, base: number): number {
 }
 
 export function upgradeChoices(stage: 1 | 2, hero: HeroId) {
-  return UPGRADES.filter((u) => u.stage === stage && u.hero === hero);
+  return UPGRADES.filter(
+    (u) => u.stage === stage && u.hero === hero
+  );
 }
 
 // ── Starting a run and a hunt ───────────────────────────────────────────────
@@ -150,7 +190,9 @@ function buildDeck(state: GameState, action: BossActionId): Deck {
   const list = { ...BASE_DECKS[action], ...DIFFICULTY_CHANGES[state.difficulty][action] };
   const cards: Card[] = [];
   for (const [kind, copies] of Object.entries(list) as [CardKind, number][]) {
-    for (let i = 0; i < copies; i++) cards.push({ uid: state.nextUid++, kind });
+    for (let i = 0; i < copies; i++) {
+      cards.push({ uid: state.nextUid++, kind });
+    }
   }
   return { draw: shuffle(state, cards), discard: [], removed: [] };
 }
@@ -164,7 +206,9 @@ function startHunt(turn: Turn, hunt: 1 | 2 | 3): void {
     hp: HUNTS[hunt].bossHp, maxHp: HUNTS[hunt].bossHp, bleed: 0, stagger: 0, openings: 0,
     fury: HUNTS[hunt].fury, enraged: false,
   };
-  for (const action of BOSS_ACTIONS) state.decks[action] = buildDeck(state, action);
+  for (const action of BOSS_ACTIONS) {
+    state.decks[action] = buildDeck(state, action);
+  }
   turn.emit({ type: "huntStart", hunt });
   startRound(turn);
 }
@@ -210,15 +254,23 @@ function reshuffle(turn: Turn, action: BossActionId): void {
 
 function drawCard(turn: Turn, action: BossActionId): Card | null {
   const deck = turn.state.decks[action];
-  if (deck.draw.length === 0 && deck.discard.length > 0) reshuffle(turn, action);
+  if (deck.draw.length === 0 && deck.discard.length > 0) {
+    reshuffle(turn, action);
+  }
   return deck.draw.shift() ?? null;
 }
 
 function chooseIntent(state: GameState): BossActionId {
   // The very first intent is always the charge, so a new player meets the core attack first.
-  if (state.round === 1 && state.hunt === 1) return "charge";
-  if (state.bag.length === 0) state.bag = shuffle(state, INTENT_BAG);
-  const differentIndex = state.bag.findIndex((a) => a !== state.intent.action);
+  if (state.round === 1 && state.hunt === 1) {
+    return "charge";
+  }
+  if (state.bag.length === 0) {
+    state.bag = shuffle(state, INTENT_BAG);
+  }
+  const differentIndex = state.bag.findIndex(
+    (a) => a !== state.intent.action
+  );
   const [next] = state.bag.splice(Math.max(0, differentIndex), 1);
   return next!;
 }
@@ -226,27 +278,44 @@ function chooseIntent(state: GameState): BossActionId {
 function rollHero(state: GameState, hero: HeroState): void {
   const count = hero.focus ? 3 : 2;
   hero.focus = false;
-  const dice: Die[] = Array.from({ length: count }, () => {
-    const value = rollD12(state);
-    return { id: state.nextUid++, value, rolled: value, weapon: null, state: "ready" };
-  });
-  dice.sort((a, b) => b.value - a.value);
+  const dice: Die[] = Array.from(
+    { length: count },
+    () => {
+      const value = rollD12(state);
+      return { id: state.nextUid++, value, rolled: value, weapon: null, state: "ready" };
+    }
+  );
+  dice.sort(
+    (a, b) => b.value - a.value
+  );
   if (hero.impaired) {
     dice[0]!.value = Math.max(1, dice[0]!.value - RULES.impairedPenalty);
     hero.impaired = false;
-    dice.sort((a, b) => b.value - a.value);
+    dice.sort(
+      (a, b) => b.value - a.value
+    );
   }
   hero.dice = dice;
   hero.usedAbilities = [];
-  if (count === 2) assignWeapons(hero);
+  if (count === 2) {
+    assignWeapons(hero);
+  }
 }
 
 /** The Rogue's higher die is the Sword and the lower one the Dagger. */
 function assignWeapons(hero: HeroState): void {
-  if (hero.id !== "rogue") return;
-  const [high, low] = hero.dice.filter((d) => d.state !== "discarded");
-  if (high) high.weapon = "sword";
-  if (low) low.weapon = "dagger";
+  if (hero.id !== "rogue") {
+    return;
+  }
+  const [high, low] = hero.dice.filter(
+    (d) => d.state !== "discarded"
+  );
+  if (high) {
+    high.weapon = "sword";
+  }
+  if (low) {
+    low.weapon = "dagger";
+  }
 }
 
 function startRound(turn: Turn): void {
@@ -275,15 +344,21 @@ function startRound(turn: Turn): void {
   state.intent = { action: chooseIntent(state), disabled: false };
   turn.emit({ type: "intent", action: state.intent.action });
 
-  const alive = state.order.filter((id) => !state.heroes[id].fallen);
+  const alive = state.order.filter(
+    (id) => !state.heroes[id].fallen
+  );
   state.fates = [];
   for (const hero of alive) {
     state.fates.push({ hero, card: drawCard(turn, state.intent.action), revealed: false });
   }
   turn.emit({ type: "dealFates" });
 
-  for (const id of HERO_IDS) state.heroes[id].dice = [];
-  for (const id of alive) rollHero(state, state.heroes[id]);
+  for (const id of HERO_IDS) {
+    state.heroes[id].dice = [];
+  }
+  for (const id of alive) {
+    rollHero(state, state.heroes[id]);
+  }
   turn.emit({ type: "roll" });
 
   state.turn = -1;
@@ -292,8 +367,9 @@ function startRound(turn: Turn): void {
 
 function advanceTurn(turn: Turn): void {
   const { state } = turn;
-  do state.turn += 1;
-  while (state.turn < state.order.length && state.heroes[state.order[state.turn]!].fallen);
+  do {
+    state.turn += 1;
+  } while (state.turn < state.order.length && state.heroes[state.order[state.turn]!].fallen);
 
   if (state.turn >= state.order.length) {
     state.phase = "bossReady";
@@ -307,7 +383,9 @@ function advanceTurn(turn: Turn): void {
 type HeroDamageCause = "boss" | "rider" | "fate" | "bleed" | "cost";
 
 function hurtHero(turn: Turn, hero: HeroState, amount: number, cause: HeroDamageCause): void {
-  if (hero.fallen || amount <= 0) return;
+  if (hero.fallen || amount <= 0) {
+    return;
+  }
   // A price a hero chooses to pay never brings them down.
   const floor = cause === "cost" ? 1 : 0;
   const lost = Math.min(amount, Math.max(0, hero.hp - floor));
@@ -322,21 +400,31 @@ function hurtHero(turn: Turn, hero: HeroState, amount: number, cause: HeroDamage
 }
 
 function healHero(turn: Turn, hero: HeroState, amount: number, by: HeroState | null): void {
-  if (hero.fallen || amount <= 0) return;
+  if (hero.fallen || amount <= 0) {
+    return;
+  }
   const healed = Math.min(amount, hero.maxHp - hero.hp);
-  if (healed <= 0) return;
+  if (healed <= 0) {
+    return;
+  }
   hero.hp += healed;
-  if (by) by.healingDone += healed;
+  if (by) {
+    by.healingDone += healed;
+  }
   turn.emit({ type: "heroHealed", hero: hero.id, amount: healed });
 }
 
 function addHeroStatus(
   turn: Turn, hero: HeroState, status: NegativeStatus | "regen" | "focus" | "poised", amount: number,
 ): void {
-  if (hero.fallen || amount === 0) return;
+  if (hero.fallen || amount === 0) {
+    return;
+  }
   if (status === "impaired" || status === "exposed" || status === "focus") {
     const next = amount > 0;
-    if (hero[status] === next) return;
+    if (hero[status] === next) {
+      return;
+    }
     hero[status] = next;
   } else {
     hero[status] = Math.max(0, hero[status] + amount);
@@ -345,7 +433,9 @@ function addHeroStatus(
 }
 
 function addBossStatus(turn: Turn, status: "bleed" | "stagger" | "openings" | "fury", amount: number): void {
-  if (amount === 0) return;
+  if (amount === 0) {
+    return;
+  }
   turn.state.boss[status] = Math.max(0, turn.state.boss[status] + amount);
   turn.emit({ type: "bossStatus", status, delta: amount });
 }
@@ -354,7 +444,9 @@ function hurtBoss(turn: Turn, amount: number, by: HeroState | null, opening: boo
   const { boss } = turn.state;
   const lost = Math.min(amount, boss.hp);
   boss.hp -= lost;
-  if (by) by.damageDealt += lost;
+  if (by) {
+    by.damageDealt += lost;
+  }
   turn.emit({ type: "bossDamaged", amount, by: by ? by.id : "bleed", opening });
 }
 
@@ -370,12 +462,24 @@ interface AbilityContext {
 
 function scaleCount(state: GameState, hero: HeroState, source: ScaleSource): number {
   switch (source) {
-    case "stagger": return state.boss.stagger;
-    case "ownBleed": return hero.bleed;
-    case "burden": return burdenOf(hero);
-    case "bossBleed": return state.boss.bleed;
-    case "afflictions": return bossAfflictions(state);
-    case "hitsThisRound": return state.hitsThisRound;
+    case "stagger": {
+      return state.boss.stagger;
+    }
+    case "ownBleed": {
+      return hero.bleed;
+    }
+    case "burden": {
+      return burdenOf(hero);
+    }
+    case "bossBleed": {
+      return state.boss.bleed;
+    }
+    case "afflictions": {
+      return bossAfflictions(state);
+    }
+    case "hitsThisRound": {
+      return state.hitsThisRound;
+    }
   }
 }
 
@@ -388,79 +492,145 @@ function strike(turn: Turn, ctx: AbilityContext, effect: Extract<Effect, { op: "
   const { state } = turn;
   const { hero, die } = ctx;
   let amount = scaled(state, hero, effect);
-  if (effect.when === "staggered" && state.boss.stagger >= RULES.staggeredAt) amount += effect.bonus ?? 0;
-  if (effect.when === "bossBelowHalf" && state.boss.hp * 2 <= state.boss.maxHp) amount += effect.bonus ?? 0;
-  if (amount <= 0) return;
+  if (effect.when === "staggered" && state.boss.stagger >= RULES.staggeredAt) {
+    amount += effect.bonus ?? 0;
+  }
+  if (effect.when === "bossBelowHalf" && state.boss.hp * 2 <= state.boss.maxHp) {
+    amount += effect.bonus ?? 0;
+  }
+  if (amount <= 0) {
+    return;
+  }
 
   amount += burdenOf(hero);
-  if (die.weapon === "sword") amount += RULES.swordDamage;
+  if (die.weapon === "sword") {
+    amount += RULES.swordDamage;
+  }
   if (hero.poised > 0) {
     amount += hero.poised;
     addHeroStatus(turn, hero, "poised", -hero.poised);
   }
   const opening = state.boss.openings > 0;
-  if (opening) amount += RULES.openingDamage;
+  if (opening) {
+    amount += RULES.openingDamage;
+  }
 
   state.hitsThisRound += 1;
   hurtBoss(turn, amount, hero, opening);
-  if (opening) addBossStatus(turn, "openings", -1);
-  if (die.weapon === "dagger") addBossStatus(turn, "bleed", RULES.daggerBleed);
+  if (opening) {
+    addBossStatus(turn, "openings", -1);
+  }
+  if (die.weapon === "dagger") {
+    addBossStatus(turn, "bleed", RULES.daggerBleed);
+  }
 }
 
 function recipients(state: GameState, ctx: AbilityContext, who: "self" | "target" | "all" | "others"): HeroState[] {
-  if (who === "self") return [ctx.hero];
-  if (who === "target") return ctx.target ? [ctx.target] : [];
-  return state.order.map((id) => state.heroes[id]).filter((h) => !h.fallen && (who === "all" || h !== ctx.hero));
+  if (who === "self") {
+    return [ctx.hero];
+  }
+  if (who === "target") {
+    return ctx.target ? [ctx.target] : [];
+  }
+  return state.order
+    .map(
+      (id) => state.heroes[id]
+    )
+    .filter(
+      (h) => !h.fallen && (who === "all" || h !== ctx.hero)
+    );
 }
 
 function runEffect(turn: Turn, ctx: AbilityContext, effect: Effect): void {
   const { state } = turn;
   const { hero } = ctx;
   switch (effect.op) {
-    case "damage": return strike(turn, ctx, effect);
-    case "stagger": return addBossStatus(turn, "stagger", effect.n);
-    case "consumeStagger": return addBossStatus(turn, "stagger", -state.boss.stagger);
-    case "openings": return addBossStatus(turn, "openings", effect.n);
-    case "bossBleed": return addBossStatus(turn, "bleed", effect.n);
-    case "disable":
-      if (state.intent.disabled) return;
+    case "damage": {
+      return strike(turn, ctx, effect);
+    }
+    case "stagger": {
+      return addBossStatus(turn, "stagger", effect.n);
+    }
+    case "consumeStagger": {
+      return addBossStatus(turn, "stagger", -state.boss.stagger);
+    }
+    case "openings": {
+      return addBossStatus(turn, "openings", effect.n);
+    }
+    case "bossBleed": {
+      return addBossStatus(turn, "bleed", effect.n);
+    }
+    case "disable": {
+      if (state.intent.disabled) {
+        return;
+      }
       state.intent.disabled = true;
       return turn.emit({ type: "disable" });
-    case "removeCards":
+    }
+    case "removeCards": {
       for (const uid of ctx.cards.slice(0, effect.n)) {
         for (const action of BOSS_ACTIONS) {
           const deck = state.decks[action];
-          const index = deck.discard.findIndex((c) => c.uid === uid);
-          if (index < 0) continue;
+          const index = deck.discard.findIndex(
+            (c) => c.uid === uid
+          );
+          if (index < 0) {
+            continue;
+          }
           const [card] = deck.discard.splice(index, 1);
           deck.removed.push(card!);
           turn.emit({ type: "removeCard", kind: card!.kind });
         }
       }
       return;
-    case "reveal": {
-      const shown = state.fates.filter((f) => !f.revealed && (effect.who === "all" || f.hero === ctx.target?.id));
-      if (shown.length === 0) return;
-      for (const fate of shown) fate.revealed = true;
-      return turn.emit({ type: "reveal", heroes: shown.map((f) => f.hero) });
     }
-    case "selfBleed": return addHeroStatus(turn, hero, "bleed", effect.n);
-    case "loseHealth": return hurtHero(turn, hero, effect.n, "cost");
+    case "reveal": {
+      const shown = state.fates.filter(
+        (f) => !f.revealed && (effect.who === "all" || f.hero === ctx.target?.id)
+      );
+      if (shown.length === 0) {
+        return;
+      }
+      for (const fate of shown) {
+        fate.revealed = true;
+      }
+      return turn.emit({ type: "reveal", heroes: shown.map(
+        (f) => f.hero
+      ) });
+    }
+    case "selfBleed": {
+      return addHeroStatus(turn, hero, "bleed", effect.n);
+    }
+    case "loseHealth": {
+      return hurtHero(turn, hero, effect.n, "cost");
+    }
     case "heal": {
       const amount = scaled(state, hero, effect) + burdenOf(hero);
-      for (const h of recipients(state, ctx, effect.who)) healHero(turn, h, amount, hero);
+      for (const h of recipients(state, ctx, effect.who)) {
+        healHero(turn, h, amount, hero);
+      }
       return;
     }
-    case "regen":
-      for (const h of recipients(state, ctx, effect.who)) addHeroStatus(turn, h, "regen", effect.n);
+    case "regen": {
+      for (const h of recipients(state, ctx, effect.who)) {
+        addHeroStatus(turn, h, "regen", effect.n);
+      }
       return;
-    case "focus":
-      for (const h of recipients(state, ctx, effect.who)) addHeroStatus(turn, h, "focus", 1);
+    }
+    case "focus": {
+      for (const h of recipients(state, ctx, effect.who)) {
+        addHeroStatus(turn, h, "focus", 1);
+      }
       return;
-    case "poised": return addHeroStatus(turn, hero, "poised", effect.n - hero.poised);
+    }
+    case "poised": {
+      return addHeroStatus(turn, hero, "poised", effect.n - hero.poised);
+    }
     case "transferBleed": {
       const amount = effect.part === "all" ? hero.bleed : Math.ceil(hero.bleed / 2);
-      if (amount === 0) return;
+      if (amount === 0) {
+        return;
+      }
       hero.bleed -= amount;
       state.boss.bleed += amount;
       return turn.emit({ type: "transferBleed", hero: hero.id, amount });
@@ -475,15 +645,23 @@ function runEffect(turn: Turn, ctx: AbilityContext, effect: Effect): void {
         addHeroStatus(turn, hero, "impaired", -1);
         addHeroStatus(turn, hero, "exposed", -1);
       }
-      if (effect.healPerBurden) healHero(turn, hero, effect.healPerBurden * before, hero);
+      if (effect.healPerBurden) {
+        healHero(turn, hero, effect.healPerBurden * before, hero);
+      }
       return;
     }
     case "absorb": {
       const from = ctx.target;
-      if (!from) return;
+      if (!from) {
+        return;
+      }
       const available = negativeStatuses(from);
-      const taken = effect.mode === "all" ? available : available.filter((s) => s === (ctx.status ?? available[0]));
-      if (taken.length === 0) return;
+      const taken = effect.mode === "all" ? available : available.filter(
+        (s) => s === (ctx.status ?? available[0])
+      );
+      if (taken.length === 0) {
+        return;
+      }
       for (const status of taken) {
         if (status === "bleed") {
           hero.bleed += from.bleed;
@@ -495,20 +673,30 @@ function runEffect(turn: Turn, ctx: AbilityContext, effect: Effect): void {
       }
       return turn.emit({ type: "absorb", from: from.id, statuses: taken });
     }
-    case "exposeSelf": return addHeroStatus(turn, hero, "exposed", 1);
+    case "exposeSelf": {
+      return addHeroStatus(turn, hero, "exposed", 1);
+    }
   }
 }
 
 // ── Boss phase ──────────────────────────────────────────────────────────────
 
 function aliveHeroes(state: GameState): HeroState[] {
-  return state.order.map((id) => state.heroes[id]).filter((h) => !h.fallen);
+  return state.order
+    .map(
+      (id) => state.heroes[id]
+    )
+    .filter(
+      (h) => !h.fallen
+    );
 }
 
 function bossHits(turn: Turn, hero: HeroState, base: number, cause: "boss" | "rider"): void {
   const extra = cause === "boss" && hero.exposed ? RULES.exposedDamage : 0;
   hurtHero(turn, hero, bossHitDamage(turn.state, base) + extra, cause);
-  if (extra) addHeroStatus(turn, hero, "exposed", -1);
+  if (extra) {
+    addHeroStatus(turn, hero, "exposed", -1);
+  }
 }
 
 function bossActs(turn: Turn): void {
@@ -518,11 +706,19 @@ function bossActs(turn: Turn): void {
   turn.emit({ type: "bossAct", action, prey });
 
   if (action === "charge") {
-    for (const hero of aliveHeroes(state)) bossHits(turn, hero, BOSS.charge.damageAll, "boss");
-    for (const hero of aliveHeroes(state)) addHeroStatus(turn, hero, "bleed", BOSS.charge.bleedAll);
-    const weakest = aliveHeroes(state).sort((a, b) => a.hp - b.hp)[0] ?? null;
+    for (const hero of aliveHeroes(state)) {
+      bossHits(turn, hero, BOSS.charge.damageAll, "boss");
+    }
+    for (const hero of aliveHeroes(state)) {
+      addHeroStatus(turn, hero, "bleed", BOSS.charge.bleedAll);
+    }
+    const weakest = aliveHeroes(state).sort(
+      (a, b) => a.hp - b.hp
+    )[0] ?? null;
     turn.emit({ type: "rider", action, hero: weakest?.id ?? null, disabled });
-    if (!disabled && weakest) bossHits(turn, weakest, BOSS.charge.trample, "rider");
+    if (!disabled && weakest) {
+      bossHits(turn, weakest, BOSS.charge.trample, "rider");
+    }
   }
 
   if (action === "rend" && prey) {
@@ -530,21 +726,31 @@ function bossActs(turn: Turn): void {
     bossHits(turn, hunted, BOSS.rend.damagePrey, "boss");
     addHeroStatus(turn, hunted, "bleed", BOSS.rend.bleedPrey);
     for (const hero of aliveHeroes(state)) {
-      if (hero !== hunted) bossHits(turn, hero, BOSS.rend.damageOthers, "boss");
+      if (hero !== hunted) {
+        bossHits(turn, hero, BOSS.rend.damageOthers, "boss");
+      }
     }
     turn.emit({ type: "rider", action, hero: prey, disabled });
     if (!disabled && hunted.bleed > 0) {
       const healed = Math.min(hunted.bleed, state.boss.maxHp - state.boss.hp);
       state.boss.hp += healed;
-      if (healed > 0) turn.emit({ type: "bossHealed", amount: healed });
+      if (healed > 0) {
+        turn.emit({ type: "bossHealed", amount: healed });
+      }
     }
   }
 
   if (action === "roar") {
-    for (const hero of aliveHeroes(state)) bossHits(turn, hero, BOSS.roar.damageAll, "boss");
-    for (const hero of aliveHeroes(state)) addHeroStatus(turn, hero, "exposed", 1);
+    for (const hero of aliveHeroes(state)) {
+      bossHits(turn, hero, BOSS.roar.damageAll, "boss");
+    }
+    for (const hero of aliveHeroes(state)) {
+      addHeroStatus(turn, hero, "exposed", 1);
+    }
     turn.emit({ type: "rider", action, hero: null, disabled });
-    if (!disabled) addBossStatus(turn, "fury", BOSS.roar.frenzy);
+    if (!disabled) {
+      addBossStatus(turn, "fury", BOSS.roar.frenzy);
+    }
   }
 
   addBossStatus(turn, "stagger", -state.boss.stagger);
@@ -553,29 +759,56 @@ function bossActs(turn: Turn): void {
 function resolveCard(turn: Turn, hero: HeroState, kind: CardKind): void {
   const n = CARD_NUMBERS;
   switch (kind) {
-    case "narrowEscape": return addHeroStatus(turn, hero, "focus", 1);
-    case "sureFooting": return;
+    case "narrowEscape": {
+      return addHeroStatus(turn, hero, "focus", 1);
+    }
+    case "sureFooting": {
+      return;
+    }
     case "trip":
-    case "shaken": return addHeroStatus(turn, hero, "impaired", 1);
-    case "wall": return hurtHero(turn, hero, n.wall, "fate");
-    case "hemorrhage": return addHeroStatus(turn, hero, "bleed", hero.bleed);
-    case "crushed": return hurtHero(turn, hero, n.crushed, "fate");
-    case "adrenaline": return addHeroStatus(turn, hero, "regen", n.adrenalineRegen);
-    case "tornFang": return addBossStatus(turn, "openings", n.tornFangOpenings);
-    case "tornArmor": return addHeroStatus(turn, hero, "exposed", 1);
-    case "openArtery": return addHeroStatus(turn, hero, "bleed", n.openArtery);
-    case "infected": return hurtHero(turn, hero, Math.ceil(hero.bleed / 2), "fate");
-    case "steelNerves":
+    case "shaken": {
+      return addHeroStatus(turn, hero, "impaired", 1);
+    }
+    case "wall": {
+      return hurtHero(turn, hero, n.wall, "fate");
+    }
+    case "hemorrhage": {
+      return addHeroStatus(turn, hero, "bleed", hero.bleed);
+    }
+    case "crushed": {
+      return hurtHero(turn, hero, n.crushed, "fate");
+    }
+    case "adrenaline": {
+      return addHeroStatus(turn, hero, "regen", n.adrenalineRegen);
+    }
+    case "tornFang": {
+      return addBossStatus(turn, "openings", n.tornFangOpenings);
+    }
+    case "tornArmor": {
+      return addHeroStatus(turn, hero, "exposed", 1);
+    }
+    case "openArtery": {
+      return addHeroStatus(turn, hero, "bleed", n.openArtery);
+    }
+    case "infected": {
+      return hurtHero(turn, hero, Math.ceil(hero.bleed / 2), "fate");
+    }
+    case "steelNerves": {
       addHeroStatus(turn, hero, "impaired", -1);
       addHeroStatus(turn, hero, "exposed", -1);
       return addHeroStatus(turn, hero, "focus", 1);
-    case "panic":
+    }
+    case "panic": {
       addHeroStatus(turn, hero, "impaired", 1);
       return hurtHero(turn, hero, n.panicDamage, "fate");
-    case "heartpound":
+    }
+    case "heartpound": {
       addHeroStatus(turn, hero, "bleed", n.heartpoundBleed);
       return addHeroStatus(turn, hero, "focus", 1);
-    case "echo": return hurtHero(turn, hero, n.echo, "fate");
+    }
+    case "echo": {
+      return hurtHero(turn, hero, n.echo, "fate");
+    }
   }
 }
 
@@ -592,7 +825,9 @@ function resolveFates(turn: Turn): void {
         resolveCard(turn, hero, fate.card.kind);
       }
     }
-    state.fates = state.fates.filter((f) => f !== fate);
+    state.fates = state.fates.filter(
+      (f) => f !== fate
+    );
   }
 }
 
@@ -603,13 +838,17 @@ function endOfRound(turn: Turn): void {
     hurtBoss(turn, state.boss.bleed, null, false);
     addBossStatus(turn, "bleed", -Math.ceil(state.boss.bleed / 2));
   }
-  if (state.boss.hp <= 0) return;
+  if (state.boss.hp <= 0) {
+    return;
+  }
   for (const hero of aliveHeroes(state)) {
     if (hero.regen > 0) {
       healHero(turn, hero, hero.regen, null);
       addHeroStatus(turn, hero, "regen", -1);
     }
-    if (hero.bleed > 0) hurtHero(turn, hero, hero.bleed, "bleed");
+    if (hero.bleed > 0) {
+      hurtHero(turn, hero, hero.bleed, "bleed");
+    }
   }
 }
 
@@ -644,52 +883,96 @@ function checkEnd(turn: Turn): boolean {
 /** Returns null when the action is legal, otherwise a machine-readable reason. */
 export function validate(state: GameState, action: Action): string | null {
   if (action.type === "nextHunt") {
-    if (state.phase !== "upgrades") return "wrongPhase";
+    if (state.phase !== "upgrades") {
+      return "wrongPhase";
+    }
     const stage = state.hunt as 1 | 2;
     const heroes = new Set<HeroId>();
     for (const id of action.upgrades) {
       const upgrade = UPGRADE_BY_ID[id];
-      if (!upgrade || upgrade.stage !== stage || heroes.has(upgrade.hero)) return "badUpgrade";
+      if (!upgrade || upgrade.stage !== stage || heroes.has(upgrade.hero)) {
+        return "badUpgrade";
+      }
       heroes.add(upgrade.hero);
     }
-    if (heroes.size !== HERO_IDS.length) return "chooseAll";
-    return new Set(action.order).size === 4 && action.order.every((h) => HERO_IDS.includes(h)) ? null : "badOrder";
+    if (heroes.size !== HERO_IDS.length) {
+      return "chooseAll";
+    }
+    return new Set(action.order).size === 4 && action.order.every(
+      (h) => HERO_IDS.includes(h)
+    ) ? null : "badOrder";
   }
 
-  if (state.phase !== "heroes" && state.phase !== "bossReady") return "wrongPhase";
+  if (state.phase !== "heroes" && state.phase !== "bossReady") {
+    return "wrongPhase";
+  }
 
-  if (action.type === "faceBoss") return state.phase === "bossReady" ? null : "wrongPhase";
+  if (action.type === "faceBoss") {
+    return state.phase === "bossReady" ? null : "wrongPhase";
+  }
 
   if (action.type === "treat") {
-    if (state.treatedThisRound) return "treatedAlready";
+    if (state.treatedThisRound) {
+      return "treatedAlready";
+    }
     const hero = state.heroes[action.target];
-    if (!hero) return "badTarget";
-    if (hero.fallen) return state.supplies >= RULES.reviveCost ? null : "noSupplies";
-    if (state.supplies < 1) return "noSupplies";
+    if (!hero) {
+      return "badTarget";
+    }
+    if (hero.fallen) {
+      return state.supplies >= RULES.reviveCost ? null : "noSupplies";
+    }
+    if (state.supplies < 1) {
+      return "noSupplies";
+    }
     return negativeStatuses(hero).length > 0 ? null : "nothingToTreat";
   }
 
   const heroId = activeHeroId(state);
-  if (!heroId) return "wrongPhase";
+  if (!heroId) {
+    return "wrongPhase";
+  }
   const hero = state.heroes[heroId];
-  const die = hero.dice.find((d) => d.id === action.dieId);
-  if (!die || die.state !== "ready") return "badDie";
-  if (action.type === "discardDie") return mustDiscard(hero) ? null : "wrongPhase";
+  const die = hero.dice.find(
+    (d) => d.id === action.dieId
+  );
+  if (!die || die.state !== "ready") {
+    return "badDie";
+  }
+  if (action.type === "discardDie") {
+    return mustDiscard(hero) ? null : "wrongPhase";
+  }
 
-  if (mustDiscard(hero)) return "discardFirst";
-  if (ABILITY_BY_ID[action.ability]?.hero !== heroId) return "badAbility";
-  if (hero.usedAbilities.includes(action.ability)) return "alreadyUsed";
+  if (mustDiscard(hero)) {
+    return "discardFirst";
+  }
+  if (ABILITY_BY_ID[action.ability]?.hero !== heroId) {
+    return "badAbility";
+  }
+  if (hero.usedAbilities.includes(action.ability)) {
+    return "alreadyUsed";
+  }
   const tiers = tiersOf(state, action.ability);
   const tier = tiers[tierIndexFor(tiers, die.value)]!;
   if (tier.target !== "none" && !(action.target && legalTargets(state, heroId, tier).includes(action.target))) {
     return "badTarget";
   }
-  const removal = tier.effects.find((e) => e.op === "removeCards");
+  const removal = tier.effects.find(
+    (e) => e.op === "removeCards"
+  );
   if (removal?.op === "removeCards") {
-    const available = new Set(discardedCards(state).map((c) => c.card.uid));
+    const available = new Set(discardedCards(state).map(
+      (c) => c.card.uid
+    ));
     const chosen = action.cards ?? [];
-    if (new Set(chosen).size !== chosen.length || chosen.some((uid) => !available.has(uid))) return "badCards";
-    if (chosen.length !== Math.min(removal.n, available.size)) return "chooseCards";
+    if (new Set(chosen).size !== chosen.length || chosen.some(
+      (uid) => !available.has(uid)
+    )) {
+      return "badCards";
+    }
+    if (chosen.length !== Math.min(removal.n, available.size)) {
+      return "chooseCards";
+    }
   }
   return null;
 }
@@ -697,7 +980,9 @@ export function validate(state: GameState, action: Action): string | null {
 function useAbility(turn: Turn, action: Extract<Action, { type: "useAbility" }>): void {
   const { state } = turn;
   const hero = state.heroes[activeHeroId(state)!];
-  const die = hero.dice.find((d) => d.id === action.dieId)!;
+  const die = hero.dice.find(
+    (d) => d.id === action.dieId
+  )!;
   const tiers = tiersOf(state, action.ability);
   const index = tierIndexFor(tiers, die.value);
   const target = tiers[index]!.target === "none" ? null : state.heroes[action.target!];
@@ -709,29 +994,39 @@ function useAbility(turn: Turn, action: Extract<Action, { type: "useAbility" }>)
   });
   const ctx: AbilityContext = { hero, die, target, status: action.status ?? null, cards: action.cards ?? [] };
   for (const effect of tiers[index]!.effects) {
-    if (state.boss.hp <= 0) break;
+    if (state.boss.hp <= 0) {
+      break;
+    }
     runEffect(turn, ctx, effect);
   }
 }
 
 export function apply(previous: GameState, action: Action): Step {
   const problem = validate(previous, action);
-  if (problem) throw new Error(`illegal action: ${problem}`);
+  if (problem) {
+    throw new Error(`illegal action: ${problem}`);
+  }
   const state = structuredClone(previous);
   const turn = new Turn(state);
 
   switch (action.type) {
     case "discardDie": {
       const hero = state.heroes[activeHeroId(state)!];
-      hero.dice.find((d) => d.id === action.dieId)!.state = "discarded";
+      hero.dice.find(
+        (d) => d.id === action.dieId
+      )!.state = "discarded";
       assignWeapons(hero);
       turn.emit({ type: "discardDie", hero: hero.id, dieId: action.dieId });
       break;
     }
     case "useAbility": {
       useAbility(turn, action);
-      if (checkEnd(turn)) break;
-      if (readyDice(state.heroes[activeHeroId(state)!]).length === 0) advanceTurn(turn);
+      if (checkEnd(turn)) {
+        break;
+      }
+      if (readyDice(state.heroes[activeHeroId(state)!]).length === 0) {
+        advanceTurn(turn);
+      }
       break;
     }
     case "treat": {
@@ -755,7 +1050,9 @@ export function apply(previous: GameState, action: Action): Step {
       bossActs(turn);
       resolveFates(turn);
       endOfRound(turn);
-      if (!checkEnd(turn)) startRound(turn);
+      if (!checkEnd(turn)) {
+        startRound(turn);
+      }
       break;
     }
     case "nextHunt": {
@@ -780,7 +1077,11 @@ export interface Forecast {
 export function forecast(previous: GameState): Record<HeroId, Forecast> {
   const state = structuredClone(previous);
   const turn = new Turn(state, true);
-  for (const fate of state.fates) if (!fate.revealed) fate.card = null;
+  for (const fate of state.fates) {
+    if (!fate.revealed) {
+      fate.card = null;
+    }
+  }
   bossActs(turn);
   resolveFates(turn);
   endOfRound(turn);
@@ -803,13 +1104,21 @@ export interface AbilityPreview {
 /** Runs an ability on a copy of the state. For targeted tiers the best legal target decides `noEffect`. */
 export function previewAbility(previous: GameState, dieId: number, ability: AbilityId): AbilityPreview | null {
   const heroId = activeHeroId(previous);
-  if (!heroId) return null;
-  const die = previous.heroes[heroId].dice.find((d) => d.id === dieId);
-  if (!die) return null;
+  if (!heroId) {
+    return null;
+  }
+  const die = previous.heroes[heroId].dice.find(
+    (d) => d.id === dieId
+  );
+  if (!die) {
+    return null;
+  }
   const tiers = tiersOf(previous, ability);
   const index = tierIndexFor(tiers, die.value);
   const tier = tiers[index]!;
-  const cards = discardedCards(previous).map((c) => c.card.uid);
+  const cards = discardedCards(previous).map(
+    (c) => c.card.uid
+  );
   const targets: (HeroId | undefined)[] = tier.target === "none" ? [undefined] : legalTargets(previous, heroId, tier);
 
   let damage = 0;
@@ -824,7 +1133,9 @@ export function previewAbility(previous: GameState, dieId: number, ability: Abil
       hero.dice = [];
       hero.usedAbilities = [];
     }
-    if (JSON.stringify(before) !== JSON.stringify(state)) noEffect = false;
+    if (JSON.stringify(before) !== JSON.stringify(state)) {
+      noEffect = false;
+    }
   }
   return { tier: index, damage, noEffect };
 }
