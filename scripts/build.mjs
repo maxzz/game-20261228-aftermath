@@ -2,7 +2,7 @@
  * Produce the two things the deploy consumes:
  *
  *   dist/worker/index.js  — the bundled Worker
- *   dist/client/**        — the static files plus client.js, bundled from src/client/main.ts
+ *   dist/client/**        — the static files plus client.js, bundled from src/client/0-main.ts
  *
  * The deploy discovers the entry itself and rewrites `wrangler.jsonc` from
  * trusted metadata, so these PATHS are the contract — not this repo's config.
@@ -42,7 +42,7 @@ if (!result.success) {
 
 // The game. Never minified, and shipped with a source map, so it can be read and fixed in the browser.
 const client = await Bun.build({
-    entrypoints: [resolve(app, "src/client/main.ts")],
+    entrypoints: [resolve(app, "src/client/0-main.ts")],
     outdir: resolve(dist, "client"),
     naming: { entry: "client.js", chunk: "[name]-[hash].js" },
     target: "browser",
