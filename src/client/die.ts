@@ -29,25 +29,52 @@ const FACES: Face[] = buildFaces();
 function buildFaces(): Face[] {
     const phi = (1 + Math.sqrt(5)) / 2;
     const vertices: Vec[] = [];
-    for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) vertices.push([x, y, z]);
-    for (const a of [-1 / phi, 1 / phi]) {
-        for (const b of [-phi, phi]) vertices.push([0, a, b], [a, b, 0], [b, 0, a]);
+    for (const x of [-1, 1]) {
+        for (const y of [-1, 1]) {
+            for (const z of [-1, 1]) {
+                vertices.push([x, y, z]);
+            }
+        }
     }
-    const unit = vertices.map(normalize);
+    for (const a of [-1 / phi, 1 / phi]) {
+        for (const b of [-phi, phi]) {
+            vertices.push([0, a, b], [a, b, 0], [b, 0, a]);
+        }
+    }
+    const unit = vertices.map(
+        normalize
+    );
 
     const directions: Vec[] = [];
-    for (const a of [-1, 1]) for (const b of [-phi, phi]) directions.push([a, 0, b], [0, b, a], [b, a, 0]);
+    for (const a of [-1, 1]) {
+        for (const b of [-phi, phi]) {
+            directions.push([a, 0, b], [0, b, a], [b, a, 0]);
+        }
+    }
 
-    return directions.map((direction) => {
-        const normal = normalize(direction);
-        const corners = [...unit].sort((p, q) => dot(q, normal) - dot(p, normal)).slice(0, 5);
-        const center = scale(corners.reduce(add), 1 / 5);
-        const up = normalize(add(corners[0]!, scale(center, -1)));
-        const right = cross(up, normal);
-        const angle = (p: Vec) => Math.atan2(dot(p, right), dot(p, up));
-        corners.sort((p, q) => angle(p) - angle(q));
-        return { normal, right, up, corners, center };
-    });
+    return directions.map(
+        (direction) => {
+            const normal = normalize(direction);
+            const corners = [...unit]
+                .sort(
+                    (p, q) => dot(q, normal) - dot(p, normal)
+                )
+                .slice(0, 5);
+            const center = scale(
+                corners.reduce(
+                    add
+                ),
+                1 / 5
+            );
+            const up = normalize(add(corners[0]!, scale(center, -1)));
+            const right = cross(up, normal);
+            const angle = (p: Vec) => Math.atan2(dot(p, right), dot(p, up));
+            corners.sort(
+                (p, q) => angle(p) - angle(q)
+            );
+            return { normal, right, up, corners, center };
+        }
+    );
 }
 
 const LIGHT = normalize([-0.45, 0.75, 0.6]);
@@ -108,7 +135,9 @@ export class DieView extends Container {
 
     set spinAngle(angle: number) {
         this.spin = angle;
-        if (!this.destroyed) this.draw();
+        if (!this.destroyed) {
+            this.draw();
+        }
     }
 
     /** Turns a model-space vector so the rolled face looks at the viewer, then applies the remaining tumble. */
@@ -133,31 +162,41 @@ export class DieView extends Container {
         this.body.clear();
         let digitIndex = 0;
 
-        FACES.forEach((face, index) => {
-            const normal = this.orient(front, face.normal);
-            if (normal[2] <= 0.02) return;
-            const points = face.corners.flatMap((corner) => {
-                const p = this.orient(front, corner);
-                return [p[0] * r, -p[1] * r];
-            });
-            const light = Math.max(0, dot(normal, LIGHT));
-            const shade = 0.28 + light * 0.85;
-            const color = shade < 1 ? mixColor(0x000000, this.look.color, shade) : mixColor(this.look.color, 0xffffff, (shade - 1) * 2);
-            this.body.poly(points).fill(color).stroke({ width: r * 0.045, color: mixColor(this.look.color, 0xffffff, 0.35), alpha: 0.75 });
+        FACES.forEach(
+            (face, index) => {
+                const normal = this.orient(front, face.normal);
+                if (normal[2] <= 0.02) {
+                    return;
+                }
+                const points = face.corners.flatMap(
+                    (corner) => {
+                        const p = this.orient(front, corner);
+                        return [p[0] * r, -p[1] * r];
+                    }
+                );
+                const light = Math.max(0, dot(normal, LIGHT));
+                const shade = 0.28 + light * 0.85;
+                const color = shade < 1 ? mixColor(0x000000, this.look.color, shade) : mixColor(this.look.color, 0xffffff, (shade - 1) * 2);
+                this.body.poly(points).fill(color).stroke({ width: r * 0.045, color: mixColor(this.look.color, 0xffffff, 0.35), alpha: 0.75 });
 
-            const sprite = this.digits[digitIndex++];
-            if (!sprite) return;
-            const center = this.orient(front, face.center);
-            const right = this.orient(front, face.right);
-            const up = this.orient(front, face.up);
-            const k = (r * 0.92) / 128;
-            sprite.visible = normal[2] > 0.25;
-            sprite.texture = art.digits[index + 1]!;
-            sprite.tint = this.look.digit;
-            sprite.alpha = 0.35 + normal[2] * 0.65;
-            sprite.setFromMatrix(new Matrix(right[0] * k, -right[1] * k, -up[0] * k, up[1] * k, center[0] * r, -center[1] * r,));
-        });
-        
-        for (let i = digitIndex; i < this.digits.length; i++) this.digits[i]!.visible = false;
+                const sprite = this.digits[digitIndex++];
+                if (!sprite) {
+                    return;
+                }
+                const center = this.orient(front, face.center);
+                const right = this.orient(front, face.right);
+                const up = this.orient(front, face.up);
+                const k = (r * 0.92) / 128;
+                sprite.visible = normal[2] > 0.25;
+                sprite.texture = art.digits[index + 1]!;
+                sprite.tint = this.look.digit;
+                sprite.alpha = 0.35 + normal[2] * 0.65;
+                sprite.setFromMatrix(new Matrix(right[0] * k, -right[1] * k, -up[0] * k, up[1] * k, center[0] * r, -center[1] * r,));
+            }
+        );
+
+        for (let i = digitIndex; i < this.digits.length; i++) {
+            this.digits[i]!.visible = false;
+        }
     }
 }
