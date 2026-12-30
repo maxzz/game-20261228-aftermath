@@ -13,7 +13,9 @@ import { plate } from "./widgets";
 export function fitText(text: string, width: number, height: number, max: number, min: number, color: number): Text {
   for (let size = max; ; size--) {
     const candidate = label(text, size, { width, color });
-    if (candidate.height <= height || size <= min) return candidate;
+    if (candidate.height <= height || size <= min) {
+      return candidate;
+    }
     candidate.destroy();
   }
 }
@@ -24,23 +26,27 @@ export function tierRows(tiers: Tier[], width: number, height: number, active: n
   const gap = 5;
   const rowHeight = (height - gap * (tiers.length - 1)) / tiers.length;
   const rangeWidth = Math.max(46, maxSize * 2.9);
-  tiers.forEach((tier, index) => {
-    const row = new Container();
-    row.y = index * (rowHeight + gap);
-    const lit = active === index;
-    const dim = active !== null && !lit;
-    row.addChild(new Graphics().rect(0, 0, width, rowHeight).fill({ color: lit ? COLORS.gold : 0x000000, alpha: lit ? 0.2 : 0.25 }));
-    if (lit) row.addChild(new Graphics().rect(0, 0, 4, rowHeight).fill(COLORS.gold));
-    const range = label(rangeText(tier), maxSize + 1, { weight: "800", color: lit ? COLORS.gold : COLORS.steel });
-    fitWidth(range, rangeWidth - 10);
-    range.anchor.set(0, 0.5);
-    range.position.set(9, rowHeight / 2);
-    const text = fitText(describeTier(tier), width - rangeWidth - 8, rowHeight - 4, maxSize, 11, COLORS.parchment);
-    text.position.set(rangeWidth, (rowHeight - text.height) / 2);
-    row.addChild(range, text);
-    row.alpha = dim ? 0.42 : 1;
-    rows.addChild(row);
-  });
+  tiers.forEach(
+    (tier, index) => {
+      const row = new Container();
+      row.y = index * (rowHeight + gap);
+      const lit = active === index;
+      const dim = active !== null && !lit;
+      row.addChild(new Graphics().rect(0, 0, width, rowHeight).fill({ color: lit ? COLORS.gold : 0x000000, alpha: lit ? 0.2 : 0.25 }));
+      if (lit) {
+        row.addChild(new Graphics().rect(0, 0, 4, rowHeight).fill(COLORS.gold));
+      }
+      const range = label(rangeText(tier), maxSize + 1, { weight: "800", color: lit ? COLORS.gold : COLORS.steel });
+      fitWidth(range, rangeWidth - 10);
+      range.anchor.set(0, 0.5);
+      range.position.set(9, rowHeight / 2);
+      const text = fitText(describeTier(tier), width - rangeWidth - 8, rowHeight - 4, maxSize, 11, COLORS.parchment);
+      text.position.set(rangeWidth, (rowHeight - text.height) / 2);
+      row.addChild(range, text);
+      row.alpha = dim ? 0.42 : 1;
+      rows.addChild(row);
+    }
+  );
   return rows;
 }
 
@@ -93,7 +99,9 @@ export function abilityCard(o: AbilityCardOptions): Container {
     card.addChild(sword, number);
   }
 
-  const upgraded = o.state.upgrades.some((id) => UPGRADE_BY_ID[id]?.ability === o.ability);
+  const upgraded = o.state.upgrades.some(
+    (id) => UPGRADE_BY_ID[id]?.ability === o.ability
+  );
   if (upgraded) {
     card.addChild(
       new Graphics().poly([0, -9, 9, 0, 0, 9, -9, 0]).fill(COLORS.gold).stroke({ width: 2, color: 0x5a3a10 }),
@@ -109,13 +117,15 @@ export function abilityCard(o: AbilityCardOptions): Container {
   if (o.condensed && active !== null) {
     let x = 0;
     const chips = new Container();
-    tiers.forEach((tier, i) => {
-      const chip = label(rangeText(tier), 19, { weight: "800", color: i === active ? COLORS.gold : COLORS.muted });
-      chip.alpha = i === active ? 1 : 0.6;
-      chip.x = x;
-      x += chip.width + 14;
-      chips.addChild(chip);
-    });
+    tiers.forEach(
+      (tier, i) => {
+        const chip = label(rangeText(tier), 19, { weight: "800", color: i === active ? COLORS.gold : COLORS.muted });
+        chip.alpha = i === active ? 1 : 0.6;
+        chip.x = x;
+        x += chip.width + 14;
+        chips.addChild(chip);
+      }
+    );
     chips.position.set(pad, top - 2);
     const text = fitText(describeTier(tiers[active]!), w - pad * 2, bodyHeight - 24, 23, 15, COLORS.parchment);
     text.position.set(pad, top + 22);

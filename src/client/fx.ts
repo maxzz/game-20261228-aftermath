@@ -57,8 +57,12 @@ export class Fx extends Container {
   }
 
   private spawn(x: number, y: number, vx: number, vy: number, o: BurstOptions): void {
-    const particle = this.pool.find((p) => !p.active);
-    if (!particle) return;
+    const particle = this.pool.find(
+      (p) => !p.active
+    );
+    if (!particle) {
+      return;
+    }
     particle.active = true;
     particle.vx = vx;
     particle.vy = vy;
@@ -87,7 +91,9 @@ export class Fx extends Container {
   update(ticker: Ticker): void {
     const dt = Math.min(0.05, ticker.deltaMS / 1000);
     for (const p of this.pool) {
-      if (!p.active) continue;
+      if (!p.active) {
+        continue;
+      }
       p.life -= dt;
       if (p.life <= 0) {
         p.active = false;
@@ -122,7 +128,9 @@ export class Fx extends Container {
     this.shapeLayer.addChild(trail);
     const sweep = { from: -1.25, to: -1.25, width: 1 };
     const draw = () => {
-      if (trail.destroyed) return;
+      if (trail.destroyed) {
+        return;
+      }
       trail.clear();
       const steps = 16;
       for (const [grow, alpha] of [[1.7, 0.25], [1, 0.9]] as const) {
@@ -136,7 +144,9 @@ export class Fx extends Container {
           inner.unshift(Math.cos(a) * (size - thickness), Math.sin(a) * (size - thickness) * 0.8);
         }
         const points = [...outer];
-        for (let i = 0; i < inner.length; i += 2) points.push(inner[i]!, inner[i + 1]!);
+        for (let i = 0; i < inner.length; i += 2) {
+          points.push(inner[i]!, inner[i + 1]!);
+        }
         trail.poly(points).fill({ color: grow > 1 ? color : 0xffffff, alpha });
       }
     };
@@ -174,28 +184,33 @@ export class Fx extends Container {
   /** Droplets that travel along an arc, for moving Bleed or other statuses between characters. */
   stream(from: { x: number; y: number }, to: { x: number; y: number }, color: number, count = 22): Promise<void> {
     const lift = Math.min(200, Math.abs(to.x - from.x) * 0.35 + 60);
-    const flights = Array.from({ length: count }, (_, i) => {
-      const drop = new Sprite(art.spark);
-      drop.anchor.set(0.5);
-      drop.tint = color;
-      drop.setSize(16 + Math.random() * 22);
-      drop.position.set(from.x, from.y);
-      drop.alpha = 0;
-      this.shapeLayer.addChild(drop);
-      const spread = (Math.random() - 0.5) * 70;
-      const flight = { t: 0 };
-      return gsap.to(flight, {
-        t: 1, duration: 0.5, delay: i * 0.018, ease: "power1.inOut",
-        onUpdate: () => {
-          if (drop.destroyed) return;
-          const t = flight.t;
-          drop.alpha = Math.min(1, t * 8);
-          drop.x = from.x + (to.x - from.x) * t;
-          drop.y = from.y + (to.y - from.y) * t - Math.sin(t * Math.PI) * (lift + spread);
-        },
-        onComplete: () => !drop.destroyed && drop.destroy(),
-      }).then(() => undefined);
-    });
+    const flights = Array.from(
+      { length: count },
+      (_, i) => {
+        const drop = new Sprite(art.spark);
+        drop.anchor.set(0.5);
+        drop.tint = color;
+        drop.setSize(16 + Math.random() * 22);
+        drop.position.set(from.x, from.y);
+        drop.alpha = 0;
+        this.shapeLayer.addChild(drop);
+        const spread = (Math.random() - 0.5) * 70;
+        const flight = { t: 0 };
+        return gsap.to(flight, {
+          t: 1, duration: 0.5, delay: i * 0.018, ease: "power1.inOut",
+          onUpdate: () => {
+            if (drop.destroyed) {
+              return;
+            }
+            const t = flight.t;
+            drop.alpha = Math.min(1, t * 8);
+            drop.x = from.x + (to.x - from.x) * t;
+            drop.y = from.y + (to.y - from.y) * t - Math.sin(t * Math.PI) * (lift + spread);
+          },
+          onComplete: () => !drop.destroyed && drop.destroy(),
+        }).then(() => undefined);
+      }
+    );
     return Promise.all(flights).then(() => this.burst(to.x, to.y, { color, count: 18, speed: 220, gravity: 500 }));
   }
 

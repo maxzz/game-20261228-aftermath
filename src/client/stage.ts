@@ -24,13 +24,27 @@ const BRAZIERS: [number, number, number][] = [
 
 export function heroStatusEntries(hero: HeroState): StatusEntry[] {
   const entries: StatusEntry[] = [];
-  if (hero.bleed > 0) entries.push({ id: "bleed", value: hero.bleed });
-  if (hero.impaired) entries.push({ id: "impaired" });
-  if (hero.exposed) entries.push({ id: "exposed" });
-  if (hero.regen > 0) entries.push({ id: "regen", value: hero.regen });
-  if (hero.focus) entries.push({ id: "focus" });
-  if (hero.poised > 0) entries.push({ id: "poised", value: hero.poised });
-  if (burdenOf(hero) > 0) entries.push({ id: "burden", value: burdenOf(hero) });
+  if (hero.bleed > 0) {
+    entries.push({ id: "bleed", value: hero.bleed });
+  }
+  if (hero.impaired) {
+    entries.push({ id: "impaired" });
+  }
+  if (hero.exposed) {
+    entries.push({ id: "exposed" });
+  }
+  if (hero.regen > 0) {
+    entries.push({ id: "regen", value: hero.regen });
+  }
+  if (hero.focus) {
+    entries.push({ id: "focus" });
+  }
+  if (hero.poised > 0) {
+    entries.push({ id: "poised", value: hero.poised });
+  }
+  if (burdenOf(hero) > 0) {
+    entries.push({ id: "burden", value: burdenOf(hero) });
+  }
   return entries;
 }
 
@@ -87,36 +101,50 @@ export class HeroStand {
     this.statuses.x = -width / 2;
     this.syncDice(hero);
     this.syncCard(state);
-    if (this.actor.down !== hero.fallen && !animate) this.actor.snap(hero.fallen, -1);
+    if (this.actor.down !== hero.fallen && !animate) {
+      this.actor.snap(hero.fallen, -1);
+    }
   }
 
   private syncDice(hero: HeroState): void {
-    const shown = hero.fallen ? [] : hero.dice.filter((d) => d.state !== "discarded");
+    const shown = hero.fallen ? [] : hero.dice.filter(
+      (d) => d.state !== "discarded"
+    );
     for (const [id, die] of this.dice) {
-      if (shown.some((d) => d.id === id)) continue;
+      if (shown.some(
+        (d) => d.id === id
+      )) {
+        continue;
+      }
       this.dice.delete(id);
       dispose(die);
     }
     const cardSpace = this.cardKey ? 50 : 0;
     const step = 40;
     const start = -(shown.length * step + cardSpace) / 2 + cardSpace + step / 2;
-    shown.forEach((data, index) => {
-      let die = this.dice.get(data.id);
-      if (!die) {
-        die = new DieView(data.value, 19, { color: HERO_COLORS[this.id], digit: 0xffffff });
-        this.dice.set(data.id, die);
-        this.above.addChild(die);
+    shown.forEach(
+      (data, index) => {
+        let die = this.dice.get(data.id);
+        if (!die) {
+          die = new DieView(data.value, 19, { color: HERO_COLORS[this.id], digit: 0xffffff });
+          this.dice.set(data.id, die);
+          this.above.addChild(die);
+        }
+        die.x = start + index * step;
+        die.alpha = data.state === "spent" ? 0.28 : 1;
       }
-      die.x = start + index * step;
-      die.alpha = data.state === "spent" ? 0.28 : 1;
-    });
+    );
   }
 
   private syncCard(state: GameState): void {
-    const fate = state.fates.find((f) => f.hero === this.id);
+    const fate = state.fates.find(
+      (f) => f.hero === this.id
+    );
     const key = !fate?.card || state.heroes[this.id].fallen ? "" : fate.revealed ? fate.card.kind : "back";
     if (key !== this.cardKey) {
-      if (this.card) dispose(this.card);
+      if (this.card) {
+        dispose(this.card);
+      }
       this.card = null;
       this.cardKey = key;
       if (key && fate?.card) {
@@ -124,9 +152,13 @@ export class HeroStand {
         this.above.addChild(this.card);
       }
     }
-    if (!this.card) return;
+    if (!this.card) {
+      return;
+    }
     const dice = [...this.dice.values()];
-    this.card.x = dice.length ? Math.min(...dice.map((d) => d.x)) - 45 : 0;
+    this.card.x = dice.length ? Math.min(...dice.map(
+      (d) => d.x
+    )) - 45 : 0;
   }
 }
 
@@ -171,19 +203,24 @@ export class Stage extends Container {
     this.fx.emberArea = { x: 0, y: 0, width: view.w, height: this.floor };
 
     const step = Math.min(172, (view.w * 0.5 - 110) / 3);
-    state.order.forEach((id, index) => {
-      const stand = new HeroStand(id, 112 + index * step, feet + (index % 2 ? 16 : -14), k, tooltip);
-      this.stands.set(id, stand);
-      rings.addChild(stand.ring, stand.targetRing);
-      actors.addChild(stand.actor);
-      this.hud.addChild(stand.hit, stand.above, stand.below);
-      stand.hit.on("pointertap", () => {
-        if (!this.targets) this.callbacks.onHero(id);
-        else if (this.targets.ids.includes(id)) this.targets.onPick(id);
-      });
-      gsap.to(stand.targetRing, { alpha: 0.45, duration: 0.45, yoyo: true, repeat: -1 });
-      gsap.to(stand.ring.scale, { x: 1.07, y: 1.07, duration: 0.8, yoyo: true, repeat: -1, ease: "sine.inOut" });
-    });
+    state.order.forEach(
+      (id, index) => {
+        const stand = new HeroStand(id, 112 + index * step, feet + (index % 2 ? 16 : -14), k, tooltip);
+        this.stands.set(id, stand);
+        rings.addChild(stand.ring, stand.targetRing);
+        actors.addChild(stand.actor);
+        this.hud.addChild(stand.hit, stand.above, stand.below);
+        stand.hit.on("pointertap", () => {
+          if (!this.targets) {
+            this.callbacks.onHero(id);
+          } else if (this.targets.ids.includes(id)) {
+            this.targets.onPick(id);
+          }
+        });
+        gsap.to(stand.targetRing, { alpha: 0.45, duration: 0.45, yoyo: true, repeat: -1 });
+        gsap.to(stand.ring.scale, { x: 1.07, y: 1.07, duration: 0.8, yoyo: true, repeat: -1, ease: "sine.inOut" });
+      }
+    );
     this.boss = new Actor("boss", BOSS_HEIGHT * (view.compact ? 0.72 : 1));
     this.boss.place(view.w - (view.compact ? 250 : 320), feet + 24);
     actors.addChildAt(this.boss, 0);
@@ -222,7 +259,9 @@ export class Stage extends Container {
       glow.alpha = 0.3;
       back.addChild(glow);
       const flicker = () => {
-        if (glow.destroyed) return;
+        if (glow.destroyed) {
+          return;
+        }
         gsap.to(glow, { alpha: 0.2 + Math.random() * 0.28, duration: 0.08 + Math.random() * 0.22, onComplete: flicker });
       };
       flicker();
@@ -249,7 +288,9 @@ export class Stage extends Container {
   }
 
   update(ticker: Ticker): void {
-    for (const stand of this.stands.values()) stand.actor.update(ticker);
+    for (const stand of this.stands.values()) {
+      stand.actor.update(ticker);
+    }
     this.boss.update(ticker);
     this.fx.update(ticker);
   }
@@ -257,14 +298,18 @@ export class Stage extends Container {
   /** Behind the main menu only the beast is shown, a little closer. */
   showAsMenuBackdrop(): void {
     this.hud.visible = false;
-    for (const stand of this.stands.values()) stand.actor.visible = false;
+    for (const stand of this.stands.values()) {
+      stand.actor.visible = false;
+    }
     this.world.pivot.set(view.w, this.floor);
     this.world.position.set(view.w + 30, this.floor + (view.compact ? 150 : 170));
     this.world.scale.set(1.3);
   }
 
   setActive(hero: HeroId | null): void {
-    for (const stand of this.stands.values()) stand.ring.visible = stand.id === hero;
+    for (const stand of this.stands.values()) {
+      stand.ring.visible = stand.id === hero;
+    }
   }
 
   setTargets(ids: HeroId[] | null, onPick: (hero: HeroId) => void = () => {}): void {
@@ -279,16 +324,28 @@ export class Stage extends Container {
   /** `predict` shows the known losses of this round inside the health bars. */
   sync(state: GameState, predict: boolean, animate = true): void {
     const predictions = predict ? forecast(state) : null;
-    for (const id of HERO_IDS) this.stand(id).sync(state, predictions?.[id] ?? null, animate);
+    for (const id of HERO_IDS) {
+      this.stand(id).sync(state, predictions?.[id] ?? null, animate);
+    }
 
     const { boss } = state;
     this.bossBar.set(boss.hp, boss.maxHp, boss.hp, animate);
     const entries: StatusEntry[] = [];
-    if (boss.fury > 0) entries.push({ id: "fury", value: boss.fury });
-    if (boss.bleed > 0) entries.push({ id: "bleed", value: boss.bleed });
-    if (boss.stagger > 0) entries.push({ id: "stagger", value: boss.stagger });
-    if (boss.openings > 0) entries.push({ id: "openings", value: boss.openings });
-    if (state.intent.disabled) entries.push({ id: "disabled" });
+    if (boss.fury > 0) {
+      entries.push({ id: "fury", value: boss.fury });
+    }
+    if (boss.bleed > 0) {
+      entries.push({ id: "bleed", value: boss.bleed });
+    }
+    if (boss.stagger > 0) {
+      entries.push({ id: "stagger", value: boss.stagger });
+    }
+    if (boss.openings > 0) {
+      entries.push({ id: "openings", value: boss.openings });
+    }
+    if (state.intent.disabled) {
+      entries.push({ id: "disabled" });
+    }
     this.bossStatuses.set(entries);
     this.syncTitle(state);
     this.syncCorner(state);
@@ -296,7 +353,9 @@ export class Stage extends Container {
 
     const prey = predict && state.intent.action === "rend" ? preyOf(state) : null;
     this.preyMark.visible = prey !== null;
-    if (prey) this.preyMark.position.set(this.stand(prey).x, this.stand(prey).above.y - 50);
+    if (prey) {
+      this.preyMark.position.set(this.stand(prey).x, this.stand(prey).above.y - 50);
+    }
   }
 
   private syncTitle(state: GameState): void {
@@ -330,7 +389,9 @@ export class Stage extends Container {
     for (const [text, onTap, width, icon] of buttons) {
       const button = new Button({ text, width, height: 46, size: 20, onTap, ...(icon ? { icon: art.statuses[icon] } : {}) });
       button.at(x + width / 2, y);
-      if (icon) button.setEnabled(!state.treatedThisRound && state.supplies > 0);
+      if (icon) {
+        button.setEnabled(!state.treatedThisRound && state.supplies > 0);
+      }
       this.corner.addChild(button);
       x += width + 9;
     }
@@ -338,10 +399,14 @@ export class Stage extends Container {
 
   private syncIntent(state: GameState, visible: boolean): void {
     this.intentBox.visible = visible;
-    if (!visible) return;
+    if (!visible) {
+      return;
+    }
     const { action, disabled } = state.intent;
     const key = JSON.stringify([action, disabled, state.boss.fury, state.boss.stagger, document.documentElement.lang]);
-    if (key === this.intentKey) return;
+    if (key === this.intentKey) {
+      return;
+    }
     this.intentKey = key;
     clear(this.intentBox);
     const left = 384;

@@ -39,5 +39,7 @@ async function start(): Promise<void> {
 start().catch((error: unknown) => {
   console.error(error);
   const text = document.querySelector("#boot p");
-  if (text) text.textContent = `Dice: Aftermath could not start. ${error instanceof Error ? error.message : String(error)}`;
+  if (text) {
+    text.textContent = `Dice: Aftermath could not start. ${error instanceof Error ? error.message : String(error)}`;
+  }
 });

@@ -54,7 +54,10 @@ export class Button extends Container {
       this.content.addChild(title);
       parts.push(title);
     }
-    const total = parts.reduce((sum, p) => sum + p.width, 0) + (parts.length - 1) * 8;
+    const total = parts.reduce(
+      (sum, p) => sum + p.width,
+      0
+    ) + (parts.length - 1) * 8;
     let x = (width - total) / 2;
     for (const part of parts) {
       part.position.set(x, (height - part.height) / 2);
@@ -68,7 +71,9 @@ export class Button extends Container {
     this.on("pointerout", () => this.pop(1));
     this.on("pointerdown", () => this.isEnabled && this.pop(0.95));
     this.on("pointertap", () => {
-      if (!this.isEnabled) return;
+      if (!this.isEnabled) {
+        return;
+      }
       audio.play("click");
       this.pop(1);
       options.onTap();
@@ -76,7 +81,9 @@ export class Button extends Container {
   }
 
   private pop(scale: number): void {
-    if (!this.destroyed) gsap.to(this.scale, { x: scale, y: scale, duration: 0.12, overwrite: true });
+    if (!this.destroyed) {
+      gsap.to(this.scale, { x: scale, y: scale, duration: 0.12, overwrite: true });
+    }
   }
 
   private draw(): void {
@@ -137,7 +144,9 @@ export class HealthBar extends Container {
     const width = (value: number) => Math.max(0, Math.min(1, value / this.max)) * this.barWidth;
     const safe = width(Math.min(hp, predicted));
     this.fill.clear();
-    if (hp > 0) this.fill.rect(0, 0, width(hp), this.barHeight).fill(mixColor(this.color, 0x000000, 0.6));
+    if (hp > 0) {
+      this.fill.rect(0, 0, width(hp), this.barHeight).fill(mixColor(this.color, 0x000000, 0.6));
+    }
     if (safe > 0) {
       this.fill.rect(0, 0, safe, this.barHeight).fill(this.color)
         .rect(0, 1, safe, this.barHeight * 0.35).fill({ color: 0xffffff, alpha: 0.22 });
@@ -193,7 +202,9 @@ export class Tooltip extends Container {
   bind(target: Container, content: () => { title: string; text: string }): void {
     target.eventMode = "static";
     const show = () => {
-      if (target.destroyed) return;
+      if (target.destroyed) {
+        return;
+      }
       const { title, text } = content();
       const bounds = target.getBounds();
       this.show(title, text, this.parent!.toLocal({ x: bounds.x + bounds.width / 2, y: bounds.y }), bounds.height / view.scale);
@@ -246,10 +257,13 @@ export class CardView extends Container {
       plate(back, w, h, w * 0.09, 0x2a1a1c, COLORS.bronze, Math.max(2, w * 0.035));
       const cx = w / 2;
       const cy = h / 2;
-      const pentagon = (r: number, turn: number) => Array.from({ length: 5 }, (_, i) => {
-        const a = -Math.PI / 2 + turn + (i * Math.PI * 2) / 5;
-        return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
-      }).flat();
+      const pentagon = (r: number, turn: number) => Array.from(
+        { length: 5 },
+        (_, i) => {
+          const a = -Math.PI / 2 + turn + (i * Math.PI * 2) / 5;
+          return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+        }
+      ).flat();
       back.poly(pentagon(w * 0.34, 0)).stroke({ width: w * 0.035, color: COLORS.ember, alpha: 0.9 });
       back.poly(pentagon(w * 0.17, Math.PI)).fill({ color: COLORS.ember, alpha: 0.75 });
       body.addChild(back);

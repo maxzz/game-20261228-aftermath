@@ -25,11 +25,17 @@ export class Director {
 
   async play(events: GameEvent[]): Promise<void> {
     // Known losses are drawn in the health bars only while the player is planning.
-    let planning = events[0]?.state.phase !== "bossReady" && !events.some((e) => e.type === "bossAct");
+    let planning = events[0]?.state.phase !== "bossReady" && !events.some(
+      (e) => e.type === "bossAct"
+    );
     for (const event of events) {
-      if (event.type === "roll") planning = true;
+      if (event.type === "roll") {
+        planning = true;
+      }
       await this.playOne(event, planning);
-      if (this.stage().destroyed) return;
+      if (this.stage().destroyed) {
+        return;
+      }
       this.stage().sync(event.state, planning && event.state.fates.length > 0);
     }
     await this.returning;
@@ -42,7 +48,7 @@ export class Director {
     const sync = () => stage.sync(state, planning && state.fates.length > 0);
 
     switch (event.type) {
-      case "huntStart":
+      case "huntStart": {
         boss.alpha = 1;
         gsap.fromTo(boss, { x: boss.homeX + 420 }, { x: boss.homeX, duration: 0.9, ease: "power2.out" });
         audio.play("roar");
@@ -50,10 +56,14 @@ export class Director {
         fx.shake(16);
         await this.banner(ui("hunt", { n: event.hunt }), S().bossName, COLORS.ember);
         return;
-      case "roundStart":
+      }
+      case "roundStart": {
         stage.setActive(null);
-        if (event.round > 1) await wait(0.25);
+        if (event.round > 1) {
+          await wait(0.25);
+        }
         return;
+      }
       case "enrage": {
         audio.play("roar");
         const roar = boss.play("roar");
@@ -66,21 +76,26 @@ export class Director {
         await this.banner(ui("enraged"), S().statuses.fury.text, COLORS.ember);
         return;
       }
-      case "reshuffle":
+      case "reshuffle": {
         audio.play("card");
         return;
-      case "intent":
+      }
+      case "intent": {
         return;
-      case "dealFates":
+      }
+      case "dealFates": {
         sync();
         for (const stand of stage.stands.values()) {
-          if (!stand.card) continue;
+          if (!stand.card) {
+            continue;
+          }
           gsap.from(stand.card, { x: stand.card.x + 400, y: -160, rotation: 2.4, alpha: 0, duration: 0.42, ease: "power3.out" });
           audio.play("card");
           await wait(0.09);
         }
         await wait(0.25);
         return;
+      }
       case "roll": {
         sync();
         audio.play("die");
@@ -96,17 +111,20 @@ export class Director {
         await Promise.all(rolls);
         return;
       }
-      case "heroTurn":
+      case "heroTurn": {
         await this.returning;
         stage.setActive(event.hero);
         audio.play("turn");
         return;
-      case "discardDie":
+      }
+      case "discardDie": {
         audio.play("die");
         return;
-      case "ability":
+      }
+      case "ability": {
         await this.heroActs(event.hero, event);
         return;
+      }
       case "bossDamaged": {
         const at = stage.bossChest;
         const heavy = event.amount >= 14;
@@ -119,7 +137,9 @@ export class Director {
           audio.play(heavy ? "heavy" : "hit");
           fx.slash(at.x + 10, at.y, color, -0.35 + Math.random() * 0.7, heavy ? 210 : 160);
           fx.burst(at.x, at.y, { color, count: heavy ? 46 : 26, speed: heavy ? 560 : 380, gravity: 500, angle: -0.4, spread: 2.4 });
-          if (event.opening) fx.burst(at.x, at.y, { color: COLORS.ember, count: 26, speed: 460, size: 12 });
+          if (event.opening) {
+            fx.burst(at.x, at.y, { color: COLORS.ember, count: 26, speed: 460, size: 12 });
+          }
         }
         boss.recoil(1, Math.min(1.6, 0.4 + event.amount / 18));
         fx.shake(Math.min(26, 5 + event.amount));
@@ -140,12 +160,18 @@ export class Director {
       case "bossStatus": {
         const at = stage.bossChest;
         sync();
-        if (event.delta <= 0) return;
-        if (event.status === "stagger") audio.play("stagger");
+        if (event.delta <= 0) {
+          return;
+        }
+        if (event.status === "stagger") {
+          audio.play("stagger");
+        }
         const color = STATUS_COLORS[event.status]!;
         fx.floatText(at.x, at.y - 150, `${S().statuses[event.status].name} +${event.delta}`, color, 30);
         fx.burst(at.x, at.y - 60, { color, count: 18, speed: 240, size: 9 });
-        if (event.status === "stagger") fx.ring(at.x - 30, at.y - 90, color, 130, 0.5);
+        if (event.status === "stagger") {
+          fx.ring(at.x - 30, at.y - 90, color, 130, 0.5);
+        }
         await wait(0.26);
         return;
       }
@@ -169,25 +195,31 @@ export class Director {
         await wait(0.4);
         return;
       }
-      case "removeCard":
+      case "removeCard": {
         await this.burnCard(event.kind);
         return;
-      case "reveal":
+      }
+      case "reveal": {
         audio.play("reveal");
         for (const id of event.heroes) {
           const stand = stage.stand(id);
-          if (stand.card) gsap.to(stand.card.scale, { x: 0, duration: 0.14 });
+          if (stand.card) {
+            gsap.to(stand.card.scale, { x: 0, duration: 0.14 });
+          }
         }
         await wait(0.15);
         sync();
         for (const id of event.heroes) {
           const stand = stage.stand(id);
-          if (!stand.card) continue;
+          if (!stand.card) {
+            continue;
+          }
           gsap.fromTo(stand.card.scale, { x: 0, y: 1.5 }, { x: 1, y: 1, duration: 0.32, ease: "back.out(2)" });
           fx.burst(stand.x, stand.above.y, { color: COLORS.gold, count: 12, speed: 160, size: 7 });
         }
         await wait(0.4);
         return;
+      }
       case "heroDamaged": {
         const stand = stage.stand(event.hero);
         const { x, y } = stand.chest;
@@ -199,7 +231,9 @@ export class Director {
           ...(bleeding ? {} : { angle: Math.PI, spread: 2 }),
         });
         fx.floatText(x, y - 50, `−${event.amount}`, bleeding ? 0xff6a70 : 0xffffff, 44);
-        if (!bleeding) fx.shake(10);
+        if (!bleeding) {
+          fx.shake(10);
+        }
         sync();
         await wait(bleeding ? 0.2 : 0.12);
         return;
@@ -217,13 +251,18 @@ export class Director {
       case "heroStatus": {
         const stand = stage.stand(event.hero);
         sync();
-        if (event.delta <= 0) return;
+        if (event.delta <= 0) {
+          return;
+        }
         const color = STATUS_COLORS[event.status]!;
         const withNumber = event.status === "bleed" || event.status === "regen" || event.status === "poised";
         const name = S().statuses[event.status].name;
         fx.floatText(stand.x, stand.chest.y - 96, withNumber ? `${name} +${event.delta}` : name, color, 26);
-        if (event.status === "focus" || event.status === "regen") fx.beam(stand.x, stand.y, color, 220);
-        else fx.burst(stand.x, stand.chest.y, { color, count: 14, speed: 190, gravity: event.status === "bleed" ? 600 : 0, size: 8 });
+        if (event.status === "focus" || event.status === "regen") {
+          fx.beam(stand.x, stand.y, color, 220);
+        } else {
+          fx.burst(stand.x, stand.chest.y, { color, count: 14, speed: 190, gravity: event.status === "bleed" ? 600 : 0, size: 8 });
+        }
         await wait(0.17);
         return;
       }
@@ -239,17 +278,20 @@ export class Director {
       case "treat": {
         const stand = stage.stand(event.hero);
         audio.play("heal");
-        if (event.revived) stand.actor.rise();
+        if (event.revived) {
+          stand.actor.rise();
+        }
         fx.beam(stand.x, stand.y, COLORS.good, 280);
         fx.floatText(stand.x, stand.chest.y - 60, ui("supplies"), COLORS.good, 28);
         sync();
         await wait(0.5);
         return;
       }
-      case "bossAct":
+      case "bossAct": {
         await this.bossActs(event.action, event.prey);
         return;
-      case "rider":
+      }
+      case "rider": {
         await wait(0.25);
         if (event.disabled) {
           fx.floatText(stage.bossChest.x, stage.bossChest.y - 150, S().statuses.disabled.name, COLORS.steel, 38);
@@ -267,10 +309,12 @@ export class Director {
         }
         await wait(0.25);
         return;
-      case "fate":
+      }
+      case "fate": {
         await this.returning;
         await this.showFate(stage.stand(event.hero), event.kind);
         return;
+      }
       case "fallen": {
         const stand = stage.stand(event.hero);
         audio.play("fall");
@@ -279,13 +323,14 @@ export class Director {
         await stand.actor.fall(-1);
         return;
       }
-      case "huntWon":
+      case "huntWon": {
         await this.returning;
         audio.play("roar");
         fx.dust(boss.x, boss.y, 30);
         await gsap.to(boss, { x: view.w + 520, duration: 1.1, ease: "power2.in" });
         audio.play("win");
         return;
+      }
       case "victory": {
         await this.returning;
         audio.play("roar");
@@ -303,10 +348,11 @@ export class Director {
         audio.play("win");
         return;
       }
-      case "defeat":
+      case "defeat": {
         audio.play("lose");
         await wait(1.1);
         return;
+      }
     }
   }
 
@@ -341,7 +387,9 @@ export class Director {
     await clip.impact;
     this.returning = (async () => {
       await wait(0.22);
-      if (actor.destroyed) return;
+      if (actor.destroyed) {
+        return;
+      }
       await gsap.to(actor, { x: actor.homeX, y: actor.homeY, duration: 0.42, ease: "power2.inOut" });
     })();
   }
@@ -379,12 +427,16 @@ export class Director {
       const at = stage.stand(prey).chest;
       fx.gashes(at.x, at.y);
     } else {
-      for (const stand of stage.stands.values()) fx.dust(stand.x, stand.y, 9);
+      for (const stand of stage.stands.values()) {
+        fx.dust(stand.x, stand.y, 9);
+      }
       fx.ring(view.w * 0.25, boss.y, 0xffc27a, 420);
     }
     this.returning = (async () => {
       await clip.finished;
-      if (boss.destroyed) return;
+      if (boss.destroyed) {
+        return;
+      }
       await gsap.to(boss, { x: boss.homeX, duration: 0.6, ease: "power2.inOut" });
     })();
   }
@@ -402,7 +454,9 @@ export class Director {
     holder.position.set(start.x, start.y);
     holder.scale.set(44 / width);
     stage.hud.addChild(holder);
-    if (stand.card) stand.card.visible = false;
+    if (stand.card) {
+      stand.card.visible = false;
+    }
     audio.play("card");
     const x = Math.max(width / 2 + 12, stand.x);
     await gsap.to(holder, { x, y: Math.max(width * 0.78, stand.chest.y - 70), duration: 0.24, ease: "power2.out" })

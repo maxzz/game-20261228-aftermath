@@ -73,7 +73,9 @@ function radialTexture(size: number, stops: [number, number][]): Texture {
   canvas.width = canvas.height = size;
   const context = canvas.getContext("2d")!;
   const gradient = context.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  for (const [at, alpha] of stops) gradient.addColorStop(at, `rgba(255,255,255,${alpha})`);
+  for (const [at, alpha] of stops) {
+    gradient.addColorStop(at, `rgba(255,255,255,${alpha})`);
+  }
   context.fillStyle = gradient;
   context.fillRect(0, 0, size, size);
   return Texture.from(canvas);
@@ -104,7 +106,9 @@ function digitTexture(value: number): Texture {
   context.textBaseline = "middle";
   context.fillStyle = "#fff";
   context.fillText(String(value), 64, 70);
-  if (value === 6 || value === 9) context.fillRect(44, 106, 40, 7);
+  if (value === 6 || value === 9) {
+    context.fillRect(44, 106, 40, 7);
+  }
   return Texture.from(canvas);
 }
 
@@ -128,9 +132,13 @@ export async function loadArt(onProgress: (share: number) => void): Promise<void
     return result;
   };
   const textures = Object.fromEntries(
-    await Promise.all(images.map(async (name) => [name, await load<Texture>(`/assets/${name}.webp`)] as const)),
+    await Promise.all(images.map(
+      async (name) => [name, await load<Texture>(`/assets/${name}.webp`)] as const
+    )),
   ) as Record<string, Texture>;
-  const sheets = await Promise.all(ACTORS.map((id) => load<ActorSheet>(`/assets/${id}.json`)));
+  const sheets = await Promise.all(ACTORS.map(
+    (id) => load<ActorSheet>(`/assets/${id}.json`)
+  ));
 
   art.arena = textures.arena!;
   art.frame = textures.frame!;
@@ -139,31 +147,47 @@ export async function loadArt(onProgress: (share: number) => void): Promise<void
   art.smoke = radialTexture(128, [[0, 0.5], [0.6, 0.28], [1, 0]]);
   art.fadeRight = fadeTexture(256, 4);
   art.fadeDown = fadeTexture(4, 256);
-  ABILITIES.forEach((a, i) => (art.abilities[a.id] = slice(textures.abilities!, 5, 192, i)));
-  CARD_KINDS.forEach((kind, i) => (art.cards[kind] = slice(textures.aftermath!, 4, 256, i)));
-  STATUS_ORDER.forEach((id, i) => (art.statuses[id] = slice(textures.status!, 4, 96, i)));
-  ACTORS.forEach((id, i) => (art.portraits[id] = slice(textures.portraits!, 5, 160, i)));
-  art.digits = Array.from({ length: 13 }, (_, i) => (i === 0 ? Texture.EMPTY : digitTexture(i)));
+  ABILITIES.forEach(
+    (a, i) => (art.abilities[a.id] = slice(textures.abilities!, 5, 192, i))
+  );
+  CARD_KINDS.forEach(
+    (kind, i) => (art.cards[kind] = slice(textures.aftermath!, 4, 256, i))
+  );
+  STATUS_ORDER.forEach(
+    (id, i) => (art.statuses[id] = slice(textures.status!, 4, 96, i))
+  );
+  ACTORS.forEach(
+    (id, i) => (art.portraits[id] = slice(textures.portraits!, 5, 160, i))
+  );
+  art.digits = Array.from(
+    { length: 13 },
+    (_, i) => (i === 0 ? Texture.EMPTY : digitTexture(i))
+  );
 
-  ACTORS.forEach((id, actorIndex) => {
-    const sheet = sheets[actorIndex]!;
-    const source = textures[id]!.source;
-    const clips: ActorArt["clips"] = {};
-    for (const [name, clip] of Object.entries(sheet.clips)) {
-      clips[name as ClipName] = {
-        fps: clip.fps,
-        impact: clip.impact,
-        frames: Array.from({ length: clip.count }, (_, i) => {
-          const [x, y, width, height, offsetX, offsetY] = sheet.cells[clip.start + i]!;
-          return new Texture({
-            source,
-            frame: new Rectangle(x, y, width, height),
-            orig: new Rectangle(0, 0, sheet.size, sheet.size),
-            trim: new Rectangle(offsetX, offsetY, width, height),
-          });
-        }),
-      };
+  ACTORS.forEach(
+    (id, actorIndex) => {
+      const sheet = sheets[actorIndex]!;
+      const source = textures[id]!.source;
+      const clips: ActorArt["clips"] = {};
+      for (const [name, clip] of Object.entries(sheet.clips)) {
+        clips[name as ClipName] = {
+          fps: clip.fps,
+          impact: clip.impact,
+          frames: Array.from(
+            { length: clip.count },
+            (_, i) => {
+              const [x, y, width, height, offsetX, offsetY] = sheet.cells[clip.start + i]!;
+              return new Texture({
+                source,
+                frame: new Rectangle(x, y, width, height),
+                orig: new Rectangle(0, 0, sheet.size, sheet.size),
+                trim: new Rectangle(offsetX, offsetY, width, height),
+              });
+            }
+          ),
+        };
+      }
+      art.actors[id] = { clips, footX: sheet.footX, footY: sheet.footY, bodyHeight: sheet.bodyHeight };
     }
-    art.actors[id] = { clips, footX: sheet.footX, footY: sheet.footY, bodyHeight: sheet.bodyHeight };
-  });
+  );
 }

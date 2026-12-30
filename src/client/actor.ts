@@ -56,7 +56,9 @@ export class Actor extends Container {
   }
 
   update(ticker: Ticker): void {
-    if (this.down) return;
+    if (this.down) {
+      return;
+    }
     this.time += (ticker.deltaMS / 1000) * this.speed * gsap.globalTimeline.timeScale();
     const frame = this.time * this.clip.fps;
     if (this.onImpact && frame >= this.clip.impact) {
@@ -83,7 +85,9 @@ export class Actor extends Container {
   /** Starts a clip. Resolves at its impact frame; `finished` resolves at its end. */
   play(name: ClipName, speed = 1): { impact: Promise<void>; finished: Promise<void> } {
     const clip = this.art.clips[name];
-    if (!clip) return { impact: Promise.resolve(), finished: Promise.resolve() };
+    if (!clip) {
+      return { impact: Promise.resolve(), finished: Promise.resolve() };
+    }
     this.onImpact?.();
     this.onEnd?.();
     this.clip = clip;

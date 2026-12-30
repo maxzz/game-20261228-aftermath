@@ -60,8 +60,11 @@ export class Game {
   // ── Layout ───────────────────────────────────────────────────────────────
 
   private requestLayout(): void {
-    if (this.busy) this.relayoutPending = true;
-    else this.layout();
+    if (this.busy) {
+      this.relayoutPending = true;
+    } else {
+      this.layout();
+    }
   }
 
   /** Rebuilds every view for the current window size and language. */
@@ -71,11 +74,17 @@ export class Game {
     updateView(width, height, this.app.renderer.resolution);
     this.root.scale.set(view.scale);
     this.buildStage();
-    if (this.panel) dispose(this.panel);
+    if (this.panel) {
+      dispose(this.panel);
+    }
     this.panel = null;
-    if (this.state) this.buildPanel();
+    if (this.state) {
+      this.buildPanel();
+    }
     this.setTargeting(null);
-    if (this.overlayBuilder) this.showOverlay(this.overlayBuilder, this.overlayClosable);
+    if (this.overlayBuilder) {
+      this.showOverlay(this.overlayBuilder, this.overlayClosable);
+    }
     this.refresh();
   }
 
@@ -90,7 +99,9 @@ export class Game {
       onMenu: () => this.showPause(),
     });
     this.stageLayer.addChild(this.stage);
-    if (!this.state) this.stage.showAsMenuBackdrop();
+    if (!this.state) {
+      this.stage.showAsMenuBackdrop();
+    }
   }
 
   private buildPanel(): void {
@@ -101,7 +112,9 @@ export class Game {
       onTreat: () => this.startTreatment(),
       onPortrait: () => {
         const hero = this.state && activeHeroId(this.state);
-        if (hero) this.showOverlay(() => overlays.heroOverlay(this.state!, hero, () => this.closeOverlay()));
+        if (hero) {
+          this.showOverlay(() => overlays.heroOverlay(this.state!, hero, () => this.closeOverlay()));
+        }
       },
     });
     this.panelLayer.addChild(this.panel);
@@ -109,11 +122,17 @@ export class Game {
 
   /** Redraws everything that depends on the state and the current selection. */
   private refresh(): void {
-    if (!this.state || !this.panel) return;
+    if (!this.state || !this.panel) {
+      return;
+    }
     const hero = activeHeroId(this.state);
     if (hero) {
       const ready = readyDice(this.state.heroes[hero]);
-      if (!ready.some((d) => d.id === this.selectedDie)) this.selectedDie = ready[0]?.id ?? null;
+      if (!ready.some(
+        (d) => d.id === this.selectedDie
+      )) {
+        this.selectedDie = ready[0]?.id ?? null;
+      }
     }
     this.stage.sync(this.state, this.state.phase === "heroes" || this.state.phase === "bossReady");
     this.stage.setActive(this.busy ? null : hero);
@@ -123,10 +142,14 @@ export class Game {
 
   private drawPrompt(): void {
     clear(this.promptLayer);
-    if (this.busy || !this.state) return;
+    if (this.busy || !this.state) {
+      return;
+    }
     const hero = activeHeroId(this.state);
     const text = this.targeting?.prompt ?? (hero && mustDiscard(this.state.heroes[hero]) ? ui("discardDie") : null);
-    if (!text) return;
+    if (!text) {
+      return;
+    }
     const message = label(text, 25, { weight: "700", color: COLORS.gold });
     const width = message.width + (this.targeting ? 200 : 56);
     const box = panel(width, 62, { border: 0.24, alpha: 0.96 });
@@ -174,26 +197,36 @@ export class Game {
   /** The camp and the results replace the fight, so its bars and buttons step aside. */
   private showBattleUi(visible: boolean): void {
     this.stage.hud.visible = visible && this.state !== null;
-    if (this.panel) this.panel.visible = visible;
+    if (this.panel) {
+      this.panel.visible = visible;
+    }
   }
 
   private changeSettings(change: Partial<Settings>, rebuild: boolean): void {
     Object.assign(this.settings, change);
     saveSettings(this.settings);
-    if (change.sound !== undefined) audio.setEnabled(change.sound);
-    if (change.speed) gsap.globalTimeline.timeScale(change.speed);
+    if (change.sound !== undefined) {
+      audio.setEnabled(change.sound);
+    }
+    if (change.speed) {
+      gsap.globalTimeline.timeScale(change.speed);
+    }
     if (change.lang) {
       setLang(change.lang);
       this.requestLayout();
     } else if (change.order && !this.state) {
       this.buildStage();
     }
-    if (rebuild && this.overlayBuilder) this.showOverlay(this.overlayBuilder, this.overlayClosable);
+    if (rebuild && this.overlayBuilder) {
+      this.showOverlay(this.overlayBuilder, this.overlayClosable);
+    }
   }
 
   private showMenu(): void {
     this.state = null;
-    if (this.panel) dispose(this.panel);
+    if (this.panel) {
+      dispose(this.panel);
+    }
     this.panel = null;
     clear(this.promptLayer);
     this.buildStage();
@@ -218,7 +251,9 @@ export class Game {
       onHelp: () => this.showHelp(),
       onSettings: (change, rebuild) => this.changeSettings(change, rebuild),
       onAbandon: () => {
-        if (this.busy) return;
+        if (this.busy) {
+          return;
+        }
         clearRun();
         this.showMenu();
       },
@@ -226,7 +261,9 @@ export class Game {
   }
 
   private toggleDecks(): void {
-    if (this.state) this.showOverlay(() => overlays.decksOverlay(this.state!, () => this.closeOverlay()));
+    if (this.state) {
+      this.showOverlay(() => overlays.decksOverlay(this.state!, () => this.closeOverlay()));
+    }
   }
 
   // ── Run flow ─────────────────────────────────────────────────────────────
@@ -252,7 +289,9 @@ export class Game {
   }
 
   private async act(action: Action): Promise<void> {
-    if (!this.state || this.busy) return;
+    if (!this.state || this.busy) {
+      return;
+    }
     const problem = validate(this.state, action);
     if (problem) {
       this.toast(errorText(problem));
@@ -270,8 +309,11 @@ export class Game {
 
   private async playStep(state: GameState, events: ReturnType<typeof apply>["events"]): Promise<void> {
     // Saved before the animation: closing the tab cannot undo a decision.
-    if (state.phase === "victory" || state.phase === "defeat") clearRun();
-    else saveRun(state);
+    if (state.phase === "victory" || state.phase === "defeat") {
+      clearRun();
+    } else {
+      saveRun(state);
+    }
     gsap.globalTimeline.timeScale(this.settings.speed);
     this.busy = true;
     this.panel?.sync(this.state!, this.selectedDie, true);
@@ -282,7 +324,9 @@ export class Game {
       this.state = state;
       this.busy = false;
     }
-    if (this.relayoutPending) this.layout();
+    if (this.relayoutPending) {
+      this.layout();
+    }
     this.afterStep();
   }
 
@@ -302,14 +346,20 @@ export class Game {
   // ── Player choices ───────────────────────────────────────────────────────
 
   private chooseDie(id: number): void {
-    if (!this.state || this.busy) return;
+    if (!this.state || this.busy) {
+      return;
+    }
     const hero = activeHeroId(this.state);
-    if (!hero) return;
+    if (!hero) {
+      return;
+    }
     if (mustDiscard(this.state.heroes[hero])) {
       void this.act({ type: "discardDie", dieId: id });
       return;
     }
-    if (this.selectedDie === id && !this.targeting) return;
+    if (this.selectedDie === id && !this.targeting) {
+      return;
+    }
     this.selectedDie = id;
     this.setTargeting(null);
     audio.play("click");
@@ -318,37 +368,61 @@ export class Game {
 
   private chooseAbility(ability: AbilityId): void {
     const { state } = this;
-    if (!state || this.busy || this.selectedDie === null) return;
+    if (!state || this.busy || this.selectedDie === null) {
+      return;
+    }
     const heroId = activeHeroId(state);
-    if (!heroId) return;
+    if (!heroId) {
+      return;
+    }
     const hero = state.heroes[heroId];
-    const die = hero.dice.find((d) => d.id === this.selectedDie && d.state === "ready");
-    if (mustDiscard(hero)) return this.toast(errorText("discardFirst"));
-    if (!die) return this.toast(errorText("badDie"));
-    if (hero.usedAbilities.includes(ability)) return this.toast(errorText("alreadyUsed"));
+    const die = hero.dice.find(
+      (d) => d.id === this.selectedDie && d.state === "ready"
+    );
+    if (mustDiscard(hero)) {
+      return this.toast(errorText("discardFirst"));
+    }
+    if (!die) {
+      return this.toast(errorText("badDie"));
+    }
+    if (hero.usedAbilities.includes(ability)) {
+      return this.toast(errorText("alreadyUsed"));
+    }
     const tiers = tiersOf(state, ability);
     const tier = tiers[tierIndexFor(tiers, die.value)]!;
     const base = { type: "useAbility" as const, dieId: die.id, ability };
 
-    const removal = tier.effects.find((e) => e.op === "removeCards");
+    const removal = tier.effects.find(
+      (e) => e.op === "removeCards"
+    );
     if (removal?.op === "removeCards") {
-      const available = discardedCards(state).map((c) => c.card.uid);
-      if (available.length <= removal.n) return void this.act({ ...base, cards: available });
+      const available = discardedCards(state).map(
+        (c) => c.card.uid
+      );
+      if (available.length <= removal.n) {
+        return void this.act({ ...base, cards: available });
+      }
       this.showOverlay(() => overlays.removeCardsOverlay(state, removal.n, (cards) => {
         this.closeOverlay();
         void this.act({ ...base, cards });
       }, () => this.closeOverlay()));
       return;
     }
-    if (tier.target === "none") return void this.act(base);
+    if (tier.target === "none") {
+      return void this.act(base);
+    }
     const legal = legalTargets(state, heroId, tier);
     // With no ally left standing the ability can still not be aimed, so say why.
-    if (legal.length === 0) return this.toast(errorText("badTarget"));
+    if (legal.length === 0) {
+      return this.toast(errorText("badTarget"));
+    }
     this.setTargeting({ legal, prompt: ui("chooseTarget"), pick: (target) => this.pickTarget(base, tier, target) });
   }
 
   private pickTarget(base: { type: "useAbility"; dieId: number; ability: AbilityId }, tier: Tier, target: HeroId): void {
-    const takesOne = tier.effects.some((e) => e.op === "absorb" && e.mode === "one");
+    const takesOne = tier.effects.some(
+      (e) => e.op === "absorb" && e.mode === "one"
+    );
     const statuses = negativeStatuses(this.state!.heroes[target]);
     if (takesOne && statuses.length > 1) {
       this.showOverlay(() => overlays.statusOverlay(statuses, (status) => {
@@ -362,10 +436,18 @@ export class Game {
 
   private startTreatment(): void {
     const { state } = this;
-    if (!state || this.busy) return;
-    if (state.treatedThisRound) return this.toast(errorText("treatedAlready"));
-    const legal = state.order.filter((target) => validate(state, { type: "treat", target }) === null);
-    if (legal.length === 0) return this.toast(errorText(state.supplies < 1 ? "noSupplies" : "nothingToTreat"));
+    if (!state || this.busy) {
+      return;
+    }
+    if (state.treatedThisRound) {
+      return this.toast(errorText("treatedAlready"));
+    }
+    const legal = state.order.filter(
+      (target) => validate(state, { type: "treat", target }) === null
+    );
+    if (legal.length === 0) {
+      return this.toast(errorText(state.supplies < 1 ? "noSupplies" : "nothingToTreat"));
+    }
     this.setTargeting({ legal, prompt: ui("chooseTreat"), pick: (target) => void this.act({ type: "treat", target }) });
   }
 
@@ -379,34 +461,52 @@ export class Game {
 
   private onKey(event: KeyboardEvent): void {
     audio.unlock();
-    if (event.repeat) return;
+    if (event.repeat) {
+      return;
+    }
     if (event.code === "Escape") {
       if (this.overlayBuilder) {
-        if (this.overlayClosable) this.closeOverlay();
-      } else if (this.targeting) this.setTargeting(null);
-      else if (this.state) this.showPause();
+        if (this.overlayClosable) {
+          this.closeOverlay();
+        }
+      } else if (this.targeting) {
+        this.setTargeting(null);
+      } else if (this.state) {
+        this.showPause();
+      }
       return;
     }
     const { state } = this;
-    if (!state || this.busy || this.overlayBuilder) return;
+    if (!state || this.busy || this.overlayBuilder) {
+      return;
+    }
     const hero = activeHeroId(state);
     const dieIndex = ["KeyQ", "KeyW", "KeyE"].indexOf(event.code);
     const digit = /^(?:Digit|Numpad)([1-5])$/.exec(event.code);
     if (dieIndex >= 0 && hero) {
-      const die = state.heroes[hero].dice.filter((d) => d.state !== "discarded")[dieIndex];
-      if (die?.state === "ready") this.chooseDie(die.id);
+      const die = state.heroes[hero].dice.filter(
+        (d) => d.state !== "discarded"
+      )[dieIndex];
+      if (die?.state === "ready") {
+        this.chooseDie(die.id);
+      }
     } else if (digit) {
       const index = Number(digit[1]) - 1;
       if (this.targeting) {
         const target = state.order[index];
-        if (target && this.targeting.legal.includes(target)) this.targeting.pick(target);
+        if (target && this.targeting.legal.includes(target)) {
+          this.targeting.pick(target);
+        }
       } else if (hero) {
         this.chooseAbility(abilitiesOf(hero)[index]!.id);
       }
     } else if (event.code === "Space" && state.phase === "bossReady") {
       event.preventDefault();
       void this.act({ type: "faceBoss" });
-    } else if (event.code === "KeyT") this.startTreatment();
-    else if (event.code === "KeyD") this.toggleDecks();
+    } else if (event.code === "KeyT") {
+      this.startTreatment();
+    } else if (event.code === "KeyD") {
+      this.toggleDecks();
+    }
   }
 }

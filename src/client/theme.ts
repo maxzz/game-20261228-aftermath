@@ -76,15 +76,23 @@ export function label(text: string, size: number, options: LabelOptions = {}): T
     lineHeight: options.lineHeight ?? Math.round(size * 1.12),
     padding: 4,
   };
-  if (options.width) Object.assign(style, { wordWrap: true, wordWrapWidth: options.width });
-  if (options.shadow) style.dropShadow = { color: 0x000000, alpha: 0.75, blur: 4, distance: 2, angle: Math.PI / 2 };
-  if (options.outline) style.stroke = { color: 0x0c0e12, width: Math.max(3, size * 0.16), join: "round" };
+  if (options.width) {
+    Object.assign(style, { wordWrap: true, wordWrapWidth: options.width });
+  }
+  if (options.shadow) {
+    style.dropShadow = { color: 0x000000, alpha: 0.75, blur: 4, distance: 2, angle: Math.PI / 2 };
+  }
+  if (options.outline) {
+    style.stroke = { color: 0x0c0e12, width: Math.max(3, size * 0.16), join: "round" };
+  }
   return new Text({ text, style, resolution: view.textResolution });
 }
 
 /** Shrinks a label horizontally and vertically until it fits the width. */
 export function fitWidth(text: Text, width: number): Text {
-  if (text.width > width) text.scale.set(text.scale.x * (width / text.width));
+  if (text.width > width) {
+    text.scale.set(text.scale.x * (width / text.width));
+  }
   return text;
 }
 
@@ -118,12 +126,16 @@ export function stopTweens(node: Container): void {
   // Two calls on purpose: given an array, GSAP leaves tweens alive that have not rendered yet.
   gsap.killTweensOf(node);
   gsap.killTweensOf(node.scale);
-  for (const child of node.children) stopTweens(child as Container);
+  for (const child of node.children) {
+    stopTweens(child as Container);
+  }
 }
 
 /** Removes and frees all children of a container. */
 export function clear(container: Container): void {
-  for (const child of container.removeChildren()) dispose(child as Container);
+  for (const child of container.removeChildren()) {
+    dispose(child as Container);
+  }
 }
 
 export function dispose(node: Container): void {

@@ -27,9 +27,11 @@ const RECIPES: Record<Sound, { tones?: Tone[]; noises?: Noise[] }> = {
   click: { tones: [{ type: "triangle", from: 620, to: 380, length: 0.06, gain: 0.12 }] },
   turn: { tones: [{ type: "sine", from: 294, length: 0.3, gain: 0.1 }, { type: "sine", from: 440, at: 0.08, length: 0.4, gain: 0.1 }] },
   die: {
-    noises: [0, 0.09, 0.17, 0.24, 0.3].map((at, i) => ({
-      filter: "bandpass" as const, from: 2600 - i * 260, q: 5, at, length: 0.05, gain: 0.5 - i * 0.07,
-    })),
+    noises: [0, 0.09, 0.17, 0.24, 0.3].map(
+      (at, i) => ({
+        filter: "bandpass" as const, from: 2600 - i * 260, q: 5, at, length: 0.05, gain: 0.5 - i * 0.07,
+      })
+    ),
   },
   slash: { noises: [{ filter: "bandpass", from: 900, to: 5200, q: 1.4, length: 0.2, gain: 0.4 }] },
   hit: {
@@ -67,10 +69,14 @@ const RECIPES: Record<Sound, { tones?: Tone[]; noises?: Noise[] }> = {
   stagger: { tones: [{ type: "square", from: 860, to: 830, length: 0.35, gain: 0.05 }, { type: "triangle", from: 1290, to: 1240, length: 0.4, gain: 0.1 }] },
   fall: { tones: [{ type: "sine", from: 150, to: 38, length: 0.8, gain: 0.5 }], noises: [{ filter: "lowpass", from: 700, to: 80, at: 0.2, length: 0.4, gain: 0.4 }] },
   win: {
-    tones: [294, 370, 440, 587].map((from, i) => ({ type: "triangle" as const, from, at: i * 0.14, length: 0.9, gain: 0.16 })),
+    tones: [294, 370, 440, 587].map(
+      (from, i) => ({ type: "triangle" as const, from, at: i * 0.14, length: 0.9, gain: 0.16 })
+    ),
   },
   lose: {
-    tones: [220, 208, 147].map((from, i) => ({ type: "triangle" as const, from, to: from * 0.96, at: i * 0.32, length: 1.1, gain: 0.18 })),
+    tones: [220, 208, 147].map(
+      (from, i) => ({ type: "triangle" as const, from, to: from * 0.96, at: i * 0.32, length: 1.1, gain: 0.18 })
+    ),
   },
 };
 
@@ -98,7 +104,9 @@ class AudioEngine {
       this.master.connect(this.context.destination);
       this.noise = this.context.createBuffer(1, this.context.sampleRate * 2, this.context.sampleRate);
       const data = this.noise.getChannelData(0);
-      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      for (let i = 0; i < data.length; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
     }
     this.refresh();
   }
@@ -109,7 +117,9 @@ class AudioEngine {
   }
 
   private refresh(): void {
-    if (!this.context) return;
+    if (!this.context) {
+      return;
+    }
     if (this.enabled && !document.hidden) {
       void this.context.resume();
       this.music.play().catch(() => { /* playback stays off until the next gesture */ });
@@ -120,7 +130,9 @@ class AudioEngine {
 
   play(sound: Sound): void {
     const { context, master, noise } = this;
-    if (!context || !master || !noise || !this.enabled || document.hidden) return;
+    if (!context || !master || !noise || !this.enabled || document.hidden) {
+      return;
+    }
     const start = context.currentTime;
     const envelope = (at: number, length: number, gain: number): GainNode => {
       const node = context.createGain();
