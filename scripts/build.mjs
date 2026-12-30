@@ -20,43 +20,43 @@ await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 
 const result = await Bun.build({
-  entrypoints: [resolve(app, "src/worker.ts")],
-  outdir: resolve(dist, "worker"),
-  naming: "index.js",
-  target: "browser",
-  format: "esm",
-  // Keep the runtime module unresolved; bundling it would break the DO class.
-  external: ["cloudflare:workers"],
-  // Readable stack traces in Workers Logs are worth more than a few saved KB for
-  // a game this size.
-  minify: false,
-  sourcemap: "none",
+    entrypoints: [resolve(app, "src/worker.ts")],
+    outdir: resolve(dist, "worker"),
+    naming: "index.js",
+    target: "browser",
+    format: "esm",
+    // Keep the runtime module unresolved; bundling it would break the DO class.
+    external: ["cloudflare:workers"],
+    // Readable stack traces in Workers Logs are worth more than a few saved KB for
+    // a game this size.
+    minify: false,
+    sourcemap: "none",
 });
 
 if (!result.success) {
-  for (const log of result.logs) {
-    console.error(log);
-  }
-  throw new Error("worker bundle failed");
+    for (const log of result.logs) {
+        console.error(log);
+    }
+    throw new Error("worker bundle failed");
 }
 
 // The game. Never minified, and shipped with a source map, so it can be read and fixed in the browser.
 const client = await Bun.build({
-  entrypoints: [resolve(app, "src/client/main.ts")],
-  outdir: resolve(dist, "client"),
-  naming: { entry: "client.js", chunk: "[name]-[hash].js" },
-  target: "browser",
-  format: "esm",
-  splitting: true,
-  minify: false,
-  sourcemap: "linked",
+    entrypoints: [resolve(app, "src/client/main.ts")],
+    outdir: resolve(dist, "client"),
+    naming: { entry: "client.js", chunk: "[name]-[hash].js" },
+    target: "browser",
+    format: "esm",
+    splitting: true,
+    minify: false,
+    sourcemap: "linked",
 });
 
 if (!client.success) {
-  for (const log of client.logs) {
-    console.error(log);
-  }
-  throw new Error("client bundle failed");
+    for (const log of client.logs) {
+        console.error(log);
+    }
+    throw new Error("client bundle failed");
 }
 
 await cp(resolve(app, "public"), resolve(dist, "client"), { recursive: true });

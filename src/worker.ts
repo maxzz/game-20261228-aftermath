@@ -6,10 +6,10 @@
 import type { Env } from "./env";
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
-    if (request.method === "GET" && request.headers.get("Accept")?.includes("text/html")) {
-      return env.ASSETS.fetch(new Request(new URL("/", request.url), request));
-    }
-    return new Response("not found", { status: 404 });
-  },
+    async fetch(request: Request, env: Env): Promise<Response> {
+        if (request.method === "GET" && request.headers.get("Accept")?.includes("text/html")) {
+            return env.ASSETS.fetch(new Request(new URL("/", request.url), request));
+        }
+        return new Response("not found", { status: 404 });
+    },
 } satisfies ExportedHandler<Env>;
