@@ -80,6 +80,8 @@ const RECIPES: Record<Sound, { tones?: Tone[]; noises?: Noise[]; }> = {
     },
 };
 
+// ── Audio Engine ────────────────────────────────────────────────────────────────
+
 class AudioEngine {
     private context: AudioContext | null = null;
     private master: GainNode | null = null;
