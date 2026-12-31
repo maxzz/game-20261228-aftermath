@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./browserAll-m5eTptd7.js","./webworkerAll-Bwv5vHLI.js","./Filter-BA1cJMXo.js","./WebGPURenderer-DYAiczQb.js","./getTexelRangeBoxes-DKmWyL0F.js","./RenderTargetSystem-ykhryx_b.js","./WebGLRenderer-ZFQCCVLC.js","./CanvasRenderer-Dwo0u0bC.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./browserAll-BILSNmR0.js","./webworkerAll-DAJA2vol.js","./Filter-C7HeAqyO.js","./WebGPURenderer-BGt1hhb8.js","./getTexelRangeBoxes-Bpa-EzfI.js","./RenderTargetSystem-CL9ENY5p.js","./WebGLRenderer-BHX3igFc.js","./CanvasRenderer-DjyoQuxt.js"])))=>i.map(i=>d[i]);
 (function polyfill() {
   const relList = document.createElement("link").relList;
   if (relList && relList.supports && relList.supports("modulepreload")) return;
@@ -4382,7 +4382,7 @@ const browserExt = {
   },
   test: () => true,
   load: async () => {
-    await __vitePreload(() => import("./browserAll-m5eTptd7.js"), true ? __vite__mapDeps([0,1,2]) : void 0, import.meta.url);
+    await __vitePreload(() => import("./browserAll-BILSNmR0.js"), true ? __vite__mapDeps([0,1,2]) : void 0, import.meta.url);
   }
 };
 const webworkerExt = {
@@ -4393,7 +4393,7 @@ const webworkerExt = {
   },
   test: () => typeof self !== "undefined" && self.WorkerGlobalScope !== void 0,
   load: async () => {
-    await __vitePreload(() => import("./webworkerAll-Bwv5vHLI.js"), true ? __vite__mapDeps([1,2]) : void 0, import.meta.url);
+    await __vitePreload(() => import("./webworkerAll-DAJA2vol.js"), true ? __vite__mapDeps([1,2]) : void 0, import.meta.url);
   }
 };
 class ObservablePoint {
@@ -17620,7 +17620,7 @@ async function autoDetectRenderer(options) {
     const rendererType = preferredOrder[i];
     if (rendererType === "webgpu" && await isWebGPUSupported()) {
       const { WebGPURenderer } = await __vitePreload(async () => {
-        const { WebGPURenderer: WebGPURenderer2 } = await import("./WebGPURenderer-DYAiczQb.js");
+        const { WebGPURenderer: WebGPURenderer2 } = await import("./WebGPURenderer-BGt1hhb8.js");
         return { WebGPURenderer: WebGPURenderer2 };
       }, true ? __vite__mapDeps([3,4,5,2]) : void 0, import.meta.url);
       RendererClass = WebGPURenderer;
@@ -17630,7 +17630,7 @@ async function autoDetectRenderer(options) {
       options.failIfMajorPerformanceCaveat ?? AbstractRenderer.defaultOptions.failIfMajorPerformanceCaveat
     )) {
       const { WebGLRenderer } = await __vitePreload(async () => {
-        const { WebGLRenderer: WebGLRenderer2 } = await import("./WebGLRenderer-ZFQCCVLC.js");
+        const { WebGLRenderer: WebGLRenderer2 } = await import("./WebGLRenderer-BHX3igFc.js");
         return { WebGLRenderer: WebGLRenderer2 };
       }, true ? __vite__mapDeps([6,4,5,2]) : void 0, import.meta.url);
       RendererClass = WebGLRenderer;
@@ -17638,7 +17638,7 @@ async function autoDetectRenderer(options) {
       break;
     } else if (rendererType === "canvas") {
       const { CanvasRenderer } = await __vitePreload(async () => {
-        const { CanvasRenderer: CanvasRenderer2 } = await import("./CanvasRenderer-Dwo0u0bC.js");
+        const { CanvasRenderer: CanvasRenderer2 } = await import("./CanvasRenderer-DjyoQuxt.js");
         return { CanvasRenderer: CanvasRenderer2 };
       }, true ? __vite__mapDeps([7,5,2]) : void 0, import.meta.url);
       RendererClass = CanvasRenderer;
@@ -18226,7 +18226,7 @@ const loadBitmapFont = {
     }
     const [loadedTextures, { BitmapFont }] = await Promise.all([
       loader.load(textureUrls),
-      __vitePreload(() => import("./BitmapFont-CZQkeyin.js"), true ? [] : void 0, import.meta.url)
+      __vitePreload(() => import("./BitmapFont-mci5EYHI.js"), true ? [] : void 0, import.meta.url)
     ]);
     const textures = textureUrls.map((url) => loadedTextures[url.src]);
     const bitmapFont = new BitmapFont({
@@ -35135,16 +35135,16 @@ const ru = {
     absolution: "Отпущение"
   },
   statuses: {
-    bleed: { name: "Кровотечение", text: "В конце раунда отнимает столько здоровья. На герое не проходит само, на звере уменьшается вдвое." },
-    regen: { name: "Регенерация", text: "В конце раунда лечит на столько, до Кровотечения. Затем уменьшается на 1." },
+    bleed: { name: "Кровотечение", forms: ["Кровотечения"], text: "В конце раунда отнимает столько здоровья. На герое не проходит само, на звере уменьшается вдвое." },
+    regen: { name: "Регенерация", forms: ["Регенерации"], text: "В конце раунда лечит на столько, до Кровотечения. Затем уменьшается на 1." },
     impaired: { name: "Скованность", text: "Старший кубик следующего броска уменьшится на 4." },
     exposed: { name: "Уязвимость", text: "Следующий удар зверя нанесёт на 3 урона больше." },
     focus: { name: "Фокус", text: "В следующий раз бросьте три кубика и оставьте два." },
     poised: { name: "Готовность", text: "Следующий удар нанесёт на столько больше урона." },
-    burden: { name: "Бремя", text: "Добавляет столько к урону и лечению Жрицы." },
-    stagger: { name: "Ошеломление", text: "Каждый удар следующего действия зверя слабее на столько, максимум на 6. Затем проходит." },
+    burden: { name: "Бремя", forms: ["Бремени"], text: "Добавляет столько к урону и лечению Жрицы." },
+    stagger: { name: "Ошеломление", forms: ["Ошеломления", "Ошеломлении"], text: "Каждый удар следующего действия зверя слабее на столько, максимум на 6. Затем проходит." },
     openings: { name: "Бреши", text: "Каждый из следующих ударов по зверю наносит на 3 урона больше." },
-    fury: { name: "Ярость", text: "Каждый удар зверя сильнее на столько." },
+    fury: { name: "Ярость", forms: ["Ярости"], text: "Каждый удар зверя сильнее на столько." },
     disabled: { name: "Сорвано", text: "Довершения в этом раунде не будет." }
   },
   bossName: "Кровавый Рог, Ходячая Руина",
@@ -35271,6 +35271,18 @@ function describeTier(tier2) {
   return tier2.effects.map(
     (e2) => S().effect(e2)
   ).join(" ");
+}
+function findStatuses(text) {
+  const ids = /* @__PURE__ */ new Map();
+  for (const [id, { name, forms = [] }] of Object.entries(S().statuses)) {
+    for (const word of [name, ...forms]) {
+      ids.set(word, id);
+    }
+  }
+  const pattern = new RegExp(`(?<!\\p{L})(?:${[...ids.keys()].join("|")})(?!\\p{L})`, "gu");
+  return [...text.matchAll(pattern)].map(
+    (match) => ({ id: ids.get(match[0]), start: match.index, end: match.index + match[0].length })
+  );
 }
 const rangeText = (tier2) => `${tier2.min}–${tier2.max}`;
 function describeIntent(state, action) {
@@ -35867,9 +35879,13 @@ class Tooltip extends Container {
     super();
     this.eventMode = "none";
   }
-  bind(target, content) {
+  /** With `mouseOnly`, touching the target never opens the box. */
+  bind(target, content, mouseOnly = false) {
     target.eventMode = "static";
-    const show = () => {
+    const show = (event) => {
+      if (mouseOnly && event.pointerType !== "mouse") {
+        return;
+      }
       if (target.destroyed) {
         return;
       }
@@ -35878,7 +35894,9 @@ class Tooltip extends Container {
       this.show(title, text, this.parent.toLocal({ x: bounds.x + bounds.width / 2, y: bounds.y }), bounds.height / view.scale);
     };
     target.on("pointerover", show);
-    target.on("pointerdown", show);
+    if (!mouseOnly) {
+      target.on("pointerdown", show);
+    }
     target.on("pointerout", () => this.hide());
     target.on("pointerup", (event) => event.pointerType !== "mouse" && gsapWithCSS.delayedCall(1.8, () => this.hide()));
     target.on("destroyed", () => this.hide());
@@ -35970,7 +35988,33 @@ function fitText(text, width, height, max, min, color) {
     candidate.destroy();
   }
 }
-function tierRows(tiers, width, height, active, maxSize) {
+function statusMarks(text, color, tooltip) {
+  const marks = new Container();
+  marks.position.copyFrom(text.position);
+  const { lines, lineHeight, fontProperties } = CanvasTextMetrics.measureText(text.text, text.style);
+  const widthOf = (part) => part ? CanvasTextMetrics.measureText(part, text.style, void 0, false).width : 0;
+  const baseline = fontProperties.ascent + Math.max(0, (lineHeight - fontProperties.fontSize) / 2);
+  lines.forEach(
+    (line, row) => {
+      for (const { id, start: start2, end } of findStatuses(line)) {
+        const x2 = widthOf(line.slice(0, start2));
+        const width = widthOf(line.slice(0, end)) - x2;
+        const height = Math.max(lineHeight, baseline + 3.5);
+        const mark = new Graphics().rect(0, 0, width, height).fill({ color, alpha: 0 }).rect(0, baseline + 2, width, 1.5).fill(color);
+        mark.position.set(x2, row * lineHeight);
+        mark.hitArea = new Rectangle(0, 0, width, height);
+        mark.cursor = "help";
+        tooltip.bind(mark, () => {
+          const status = S().statuses[id];
+          return { title: status.name, text: status.text };
+        }, true);
+        marks.addChild(mark);
+      }
+    }
+  );
+  return marks;
+}
+function tierRows(tiers, width, height, active, maxSize, tooltip) {
   const rows = new Container();
   const gap = 5;
   const rowHeight = (height - gap * (tiers.length - 1)) / tiers.length;
@@ -35992,6 +36036,9 @@ function tierRows(tiers, width, height, active, maxSize) {
       const text = fitText(describeTier(tier2), width - rangeWidth - 8, rowHeight - 4, maxSize, 11, COLORS.parchment);
       text.position.set(rangeWidth, (rowHeight - text.height) / 2);
       row.addChild(range, text);
+      if (tooltip) {
+        row.addChild(statusMarks(text, COLORS.parchment, tooltip));
+      }
       row.alpha = dim ? 0.42 : 1;
       rows.addChild(row);
     }
@@ -36061,8 +36108,11 @@ function abilityCard(o) {
     const text = fitText(describeTier(tiers[active]), w2 - pad * 2, bodyHeight - 24, 23, 15, COLORS.parchment);
     text.position.set(pad, top + 22);
     card.addChild(chips, text);
+    if (o.tooltip) {
+      card.addChild(statusMarks(text, COLORS.parchment, o.tooltip));
+    }
   } else {
-    const rows = tierRows(tiers, w2 - pad * 2, bodyHeight, active, 17);
+    const rows = tierRows(tiers, w2 - pad * 2, bodyHeight, active, 17, o.tooltip);
     rows.position.set(pad, top);
     card.addChild(rows);
   }
@@ -36247,8 +36297,9 @@ class DieView extends Container {
 }
 const LEFT_WIDTH = 318;
 class CommandPanel extends Container {
-  constructor(callbacks) {
+  constructor(tooltip, callbacks) {
     super();
+    this.tooltip = tooltip;
     this.callbacks = callbacks;
     this.y = view.h - view.panelHeight;
     this.addChild(panel(view.w, view.panelHeight, { border: 0.4, alpha: 0.97 }), this.content);
@@ -36257,6 +36308,7 @@ class CommandPanel extends Container {
     this.on("pointerup", (event) => this.onDrop(event));
     this.on("pointerupoutside", (event) => this.onDrop(event));
   }
+  tooltip;
   callbacks;
   content = new Container();
   dice = [];
@@ -36335,6 +36387,7 @@ class CommandPanel extends Container {
           height,
           used,
           condensed: view.compact,
+          tooltip: this.tooltip,
           die: die && !discarding ? die.value : null,
           preview: die && !discarding && !used ? previewAbility(state, die.id, ability.id) : null
         });
@@ -36354,8 +36407,8 @@ class CommandPanel extends Container {
         }
         box.eventMode = "static";
         box.cursor = "pointer";
-        box.on("pointerover", () => gsapWithCSS.to(box, { y: 19 + height / 2 - 7, duration: 0.12, overwrite: true }));
-        box.on("pointerout", () => !box.destroyed && gsapWithCSS.to(box, { y: 19 + height / 2, duration: 0.12, overwrite: true }));
+        box.on("pointerenter", () => gsapWithCSS.to(box, { y: 19 + height / 2 - 7, duration: 0.12, overwrite: true }));
+        box.on("pointerleave", () => !box.destroyed && gsapWithCSS.to(box, { y: 19 + height / 2, duration: 0.12, overwrite: true }));
         box.on("pointertap", () => this.callbacks.onAbility(ability.id));
       }
     );
@@ -38313,7 +38366,7 @@ class Game {
     }
   }
   buildPanel() {
-    this.panel = new CommandPanel({
+    this.panel = new CommandPanel(this.tooltip, {
       onDie: (id) => this.chooseDie(id),
       onAbility: (ability) => this.chooseAbility(ability),
       onFaceBoss: () => void this.act({ type: "faceBoss" }),
@@ -38821,4 +38874,4 @@ export {
   canvasUtils as y,
   bgr2rgb as z
 };
-//# sourceMappingURL=index-BhcdNt8L.js.map
+//# sourceMappingURL=index-BuGFFGUO.js.map

@@ -1,4 +1,4 @@
-import { E as EventEmitter, d as deprecation, v as v8_0_0, T as Texture, f as fontStringFromTextStyle, c as TextureStyle, C as CanvasTextMetrics, R as Rectangle, e as CanvasPool, I as ImageSource, g as getCanvasFillStyle, h as Color, i as TextStyle, j as collapseSpaces, k as collapseNewlines, l as isBreakingSpace, m as isCollapsibleSpace, n as isBreakAfterChar, o as lru, p as Cache, w as warn, q as groupD8 } from "./index-BhcdNt8L.js";
+import { E as EventEmitter, d as deprecation, v as v8_0_0, T as Texture, f as fontStringFromTextStyle, c as TextureStyle, C as CanvasTextMetrics, R as Rectangle, e as CanvasPool, I as ImageSource, g as getCanvasFillStyle, h as Color, i as TextStyle, j as collapseSpaces, k as collapseNewlines, l as isBreakingSpace, m as isCollapsibleSpace, n as isBreakAfterChar, o as lru, p as Cache, w as warn, q as groupD8 } from "./index-BuGFFGUO.js";
 class AbstractBitmapFont extends EventEmitter {
   constructor() {
     super(...arguments);
@@ -855,4 +855,4 @@ class BitmapFont extends AbstractBitmapFont {
 export {
   BitmapFont
 };
-//# sourceMappingURL=BitmapFont-CZQkeyin.js.map
+//# sourceMappingURL=BitmapFont-mci5EYHI.js.map

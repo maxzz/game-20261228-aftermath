@@ -1,4 +1,4 @@
-import { S as Shader, a as State, G as GpuProgram, b as GlProgram } from "./index-BhcdNt8L.js";
+import { S as Shader, a as State, G as GpuProgram, b as GlProgram } from "./index-BuGFFGUO.js";
 const _Filter = class _Filter2 extends Shader {
   /**
    * @param options - The optional parameters of this filter.
@@ -78,4 +78,4 @@ let Filter = _Filter;
 export {
   Filter as F
 };
-//# sourceMappingURL=Filter-BA1cJMXo.js.map
+//# sourceMappingURL=Filter-C7HeAqyO.js.map

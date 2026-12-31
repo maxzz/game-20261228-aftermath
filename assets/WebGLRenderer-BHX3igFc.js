@@ -1,7 +1,7 @@
-import { Q as DOMAdapter, a as State, D as ExtensionType, ar as GCManagedHash, t as BufferUsage, w as warn, r as getAttributeInfoFromFormat, b as GlProgram, S as Shader, T as Texture, az as Geometry, ah as TextureSource, aA as checkMaxIfStatementsInShader, s as STENCIL_MODES, R as Rectangle, P as CanvasSource, a9 as CLEAR, ag as isIntegerFormat, E as EventEmitter, x as uid, a1 as UniformGroup, aB as STATE_BITS, W as extensions, M as Matrix, aC as compileHighShaderGlProgram, aD as colorBitGl, aE as roundPixelsBitGl, aF as generateTextureBatchBitGl, aG as getBatchSamplersUniformGroup, U as AbstractRenderer, V as RendererType } from "./index-BhcdNt8L.js";
-import { e as ensureAttributes, G as GpuStencilModesToPixi, c as compileBufferSync, b as uboSyncFunctionsSTD40, U as UboSystem, B as BufferResource, d as uniformParsers, g as getTexelRangeBoxes, f as localUniformBitGl, h as textureBitGl } from "./getTexelRangeBoxes-DKmWyL0F.js";
-import { R as RenderTargetSystem, S as SharedSystems, d as SharedRenderPipes } from "./RenderTargetSystem-ykhryx_b.js";
-import "./Filter-BA1cJMXo.js";
+import { Q as DOMAdapter, a as State, D as ExtensionType, ar as GCManagedHash, t as BufferUsage, w as warn, r as getAttributeInfoFromFormat, b as GlProgram, S as Shader, T as Texture, az as Geometry, ah as TextureSource, aA as checkMaxIfStatementsInShader, s as STENCIL_MODES, R as Rectangle, P as CanvasSource, a9 as CLEAR, ag as isIntegerFormat, E as EventEmitter, x as uid, a1 as UniformGroup, aB as STATE_BITS, W as extensions, M as Matrix, aC as compileHighShaderGlProgram, aD as colorBitGl, aE as roundPixelsBitGl, aF as generateTextureBatchBitGl, aG as getBatchSamplersUniformGroup, U as AbstractRenderer, V as RendererType } from "./index-BuGFFGUO.js";
+import { e as ensureAttributes, G as GpuStencilModesToPixi, c as compileBufferSync, b as uboSyncFunctionsSTD40, U as UboSystem, B as BufferResource, d as uniformParsers, g as getTexelRangeBoxes, f as localUniformBitGl, h as textureBitGl } from "./getTexelRangeBoxes-Bpa-EzfI.js";
+import { R as RenderTargetSystem, S as SharedSystems, d as SharedRenderPipes } from "./RenderTargetSystem-CL9ENY5p.js";
+import "./Filter-C7HeAqyO.js";
 function isSafari() {
   const { userAgent } = DOMAdapter.get().getNavigator();
   return /^((?!chrome|android).)*safari/i.test(userAgent);
@@ -4472,4 +4472,4 @@ class WebGLRenderer extends AbstractRenderer {
 export {
   WebGLRenderer
 };
-//# sourceMappingURL=WebGLRenderer-ZFQCCVLC.js.map
+//# sourceMappingURL=WebGLRenderer-BHX3igFc.js.map
