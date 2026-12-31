@@ -1,4 +1,4 @@
-import { w as warn, r as getAttributeInfoFromFormat, s as STENCIL_MODES, u as unsafeEvalSupported, B as Buffer, t as BufferUsage, E as EventEmitter, x as uid } from "./index-CgQrA1Bs.js";
+import { w as warn, r as getAttributeInfoFromFormat, s as STENCIL_MODES, u as unsafeEvalSupported, B as Buffer, t as BufferUsage, E as EventEmitter, x as uid } from "./index-BhcdNt8L.js";
 const localUniformBit = {
   name: "local-uniform-bit",
   vertex: {
@@ -650,4 +650,4 @@ export {
   textureBit as t,
   uboSyncFunctionsWGSL as u
 };
-//# sourceMappingURL=getTexelRangeBoxes-DDl_Fqfx.js.map
+//# sourceMappingURL=getTexelRangeBoxes-DKmWyL0F.js.map

@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./browserAll-CTCL5Zgr.js","./webworkerAll-C__vz_6e.js","./Filter-Blccno8b.js","./WebGPURenderer-DVMW17Ic.js","./getTexelRangeBoxes-DDl_Fqfx.js","./RenderTargetSystem-zfJoRvId.js","./WebGLRenderer-BpXGXXmE.js","./CanvasRenderer-lUGdfDSn.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./browserAll-m5eTptd7.js","./webworkerAll-Bwv5vHLI.js","./Filter-BA1cJMXo.js","./WebGPURenderer-DYAiczQb.js","./getTexelRangeBoxes-DKmWyL0F.js","./RenderTargetSystem-ykhryx_b.js","./WebGLRenderer-ZFQCCVLC.js","./CanvasRenderer-Dwo0u0bC.js"])))=>i.map(i=>d[i]);
 (function polyfill() {
   const relList = document.createElement("link").relList;
   if (relList && relList.supports && relList.supports("modulepreload")) return;
@@ -4382,7 +4382,7 @@ const browserExt = {
   },
   test: () => true,
   load: async () => {
-    await __vitePreload(() => import("./browserAll-CTCL5Zgr.js"), true ? __vite__mapDeps([0,1,2]) : void 0, import.meta.url);
+    await __vitePreload(() => import("./browserAll-m5eTptd7.js"), true ? __vite__mapDeps([0,1,2]) : void 0, import.meta.url);
   }
 };
 const webworkerExt = {
@@ -4393,7 +4393,7 @@ const webworkerExt = {
   },
   test: () => typeof self !== "undefined" && self.WorkerGlobalScope !== void 0,
   load: async () => {
-    await __vitePreload(() => import("./webworkerAll-C__vz_6e.js"), true ? __vite__mapDeps([1,2]) : void 0, import.meta.url);
+    await __vitePreload(() => import("./webworkerAll-Bwv5vHLI.js"), true ? __vite__mapDeps([1,2]) : void 0, import.meta.url);
   }
 };
 class ObservablePoint {
@@ -17620,7 +17620,7 @@ async function autoDetectRenderer(options) {
     const rendererType = preferredOrder[i];
     if (rendererType === "webgpu" && await isWebGPUSupported()) {
       const { WebGPURenderer } = await __vitePreload(async () => {
-        const { WebGPURenderer: WebGPURenderer2 } = await import("./WebGPURenderer-DVMW17Ic.js");
+        const { WebGPURenderer: WebGPURenderer2 } = await import("./WebGPURenderer-DYAiczQb.js");
         return { WebGPURenderer: WebGPURenderer2 };
       }, true ? __vite__mapDeps([3,4,5,2]) : void 0, import.meta.url);
       RendererClass = WebGPURenderer;
@@ -17630,7 +17630,7 @@ async function autoDetectRenderer(options) {
       options.failIfMajorPerformanceCaveat ?? AbstractRenderer.defaultOptions.failIfMajorPerformanceCaveat
     )) {
       const { WebGLRenderer } = await __vitePreload(async () => {
-        const { WebGLRenderer: WebGLRenderer2 } = await import("./WebGLRenderer-BpXGXXmE.js");
+        const { WebGLRenderer: WebGLRenderer2 } = await import("./WebGLRenderer-ZFQCCVLC.js");
         return { WebGLRenderer: WebGLRenderer2 };
       }, true ? __vite__mapDeps([6,4,5,2]) : void 0, import.meta.url);
       RendererClass = WebGLRenderer;
@@ -17638,7 +17638,7 @@ async function autoDetectRenderer(options) {
       break;
     } else if (rendererType === "canvas") {
       const { CanvasRenderer } = await __vitePreload(async () => {
-        const { CanvasRenderer: CanvasRenderer2 } = await import("./CanvasRenderer-lUGdfDSn.js");
+        const { CanvasRenderer: CanvasRenderer2 } = await import("./CanvasRenderer-Dwo0u0bC.js");
         return { CanvasRenderer: CanvasRenderer2 };
       }, true ? __vite__mapDeps([7,5,2]) : void 0, import.meta.url);
       RendererClass = CanvasRenderer;
@@ -18226,7 +18226,7 @@ const loadBitmapFont = {
     }
     const [loadedTextures, { BitmapFont }] = await Promise.all([
       loader.load(textureUrls),
-      __vitePreload(() => import("./BitmapFont-CnKeSfyW.js"), true ? [] : void 0, import.meta.url)
+      __vitePreload(() => import("./BitmapFont-CZQkeyin.js"), true ? [] : void 0, import.meta.url)
     ]);
     const textures = textureUrls.map((url) => loadedTextures[url.src]);
     const bitmapFont = new BitmapFont({
@@ -35282,6 +35282,10 @@ function describeIntent(state, action) {
   }[action];
   return { main: S().actionText[action](numbers), rider: S().riderText[action](numbers) };
 }
+function assetUrl(path2) {
+  const base = new URL("./", document.baseURI);
+  return new URL(path2.replace(/^\/+/, ""), base).href;
+}
 const STATUS_ORDER = [
   "bleed",
   "regen",
@@ -35376,11 +35380,11 @@ async function loadArt(onProgress) {
   };
   const textures = Object.fromEntries(
     await Promise.all(images.map(
-      async (name) => [name, await load(`/assets/${name}.webp`)]
+      async (name) => [name, await load(assetUrl(`assets/${name}.webp`))]
     ))
   );
   const sheets = await Promise.all(ACTORS.map(
-    (id) => load(`/assets/${id}.json`)
+    (id) => load(assetUrl(`assets/${id}.json`))
   ));
   art.arena = textures.arena;
   art.frame = textures.frame;
@@ -35505,7 +35509,7 @@ class AudioEngine {
     this.music.loop = true;
     this.music.volume = 0.32;
     this.music.preload = "none";
-    this.music.src = "/assets/music.mp3";
+    this.music.src = assetUrl("assets/music.mp3");
     document.addEventListener("visibilitychange", () => this.refresh());
   }
   /** Browsers only allow sound after a gesture, so this runs on the first tap or key press. */
@@ -38817,4 +38821,4 @@ export {
   canvasUtils as y,
   bgr2rgb as z
 };
-//# sourceMappingURL=index-CgQrA1Bs.js.map
+//# sourceMappingURL=index-BhcdNt8L.js.map

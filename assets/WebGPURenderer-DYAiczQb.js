@@ -1,7 +1,7 @@
-import { aq as getTextureBatchBindGroup, a as State, D as ExtensionType, ar as GCManagedHash, as as fastCopy, Q as DOMAdapter, w as warn, B as Buffer, t as BufferUsage, ak as BindGroup, s as STENCIL_MODES, at as createIdFromString, au as ShaderOverrides, ah as TextureSource, a9 as CLEAR, P as CanvasSource, ag as isIntegerFormat, a1 as UniformGroup, e as CanvasPool, W as extensions, M as Matrix, av as compileHighShaderGpuProgram, aw as colorBit, ax as roundPixelsBit, ay as generateTextureBatchBit, S as Shader, T as Texture, U as AbstractRenderer, V as RendererType } from "./index-CgQrA1Bs.js";
-import { c as compileBufferSync, u as uboSyncFunctionsWGSL, U as UboSystem, B as BufferResource, G as GpuStencilModesToPixi, e as ensureAttributes, g as getTexelRangeBoxes, l as localUniformBitGroup2, a as localUniformBit, t as textureBit } from "./getTexelRangeBoxes-DDl_Fqfx.js";
-import { R as RenderTargetSystem, S as SharedSystems, d as SharedRenderPipes } from "./RenderTargetSystem-zfJoRvId.js";
-import "./Filter-Blccno8b.js";
+import { aq as getTextureBatchBindGroup, a as State, D as ExtensionType, ar as GCManagedHash, as as fastCopy, Q as DOMAdapter, w as warn, B as Buffer, t as BufferUsage, ak as BindGroup, s as STENCIL_MODES, at as createIdFromString, au as ShaderOverrides, ah as TextureSource, a9 as CLEAR, P as CanvasSource, ag as isIntegerFormat, a1 as UniformGroup, e as CanvasPool, W as extensions, M as Matrix, av as compileHighShaderGpuProgram, aw as colorBit, ax as roundPixelsBit, ay as generateTextureBatchBit, S as Shader, T as Texture, U as AbstractRenderer, V as RendererType } from "./index-BhcdNt8L.js";
+import { c as compileBufferSync, u as uboSyncFunctionsWGSL, U as UboSystem, B as BufferResource, G as GpuStencilModesToPixi, e as ensureAttributes, g as getTexelRangeBoxes, l as localUniformBitGroup2, a as localUniformBit, t as textureBit } from "./getTexelRangeBoxes-DKmWyL0F.js";
+import { R as RenderTargetSystem, S as SharedSystems, d as SharedRenderPipes } from "./RenderTargetSystem-ykhryx_b.js";
+import "./Filter-BA1cJMXo.js";
 const tempState = State.for2d();
 class GpuBatchAdaptor {
   start(batchPipe, geometry, shader) {
@@ -3397,4 +3397,4 @@ class WebGPURenderer extends AbstractRenderer {
 export {
   WebGPURenderer
 };
-//# sourceMappingURL=WebGPURenderer-DVMW17Ic.js.map
+//# sourceMappingURL=WebGPURenderer-DYAiczQb.js.map
